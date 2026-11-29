@@ -105,6 +105,16 @@ const sitemap = readFileSync(requiredFile("sitemap.xml"), "utf8")
 assert.ok(sitemap.includes(`<loc>${canonicalUrl}</loc>`), "Sitemap URL is incorrect")
 assert.ok(!sitemap.includes("<lastmod>"), "Sitemap must not invent a build-time lastmod")
 
+for (const slug of ["creolytix", "prime-now", "salespype", "ftpo", "learnyx"]) {
+  const pageUrl = `${canonicalUrl}projects/${slug}/`
+  const projectHtml = readFileSync(requiredFile(`projects/${slug}/index.html`), "utf8")
+  assert.ok(sitemap.includes(`<loc>${pageUrl}</loc>`), `Sitemap is missing ${pageUrl}`)
+  assert.ok(projectHtml.includes(`<link rel="canonical" href="${pageUrl}"`), `Wrong canonical on ${slug}`)
+  assert.equal(projectHtml.match(/<h1[\s>]/g)?.length, 1, `${slug} must contain exactly one h1`)
+  assert.ok(projectHtml.includes(`"author":{"@id":"${canonicalUrl}#person"}`), `${slug} is missing project schema`)
+  assert.ok(html.includes(`href="/projects/${slug}/"`), `Homepage does not link to ${slug}`)
+}
+
 const robots = readFileSync(requiredFile("robots.txt"), "utf8")
 assert.ok(robots.includes("Allow: /"), "robots.txt does not allow the homepage")
 assert.ok(
