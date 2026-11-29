@@ -6,21 +6,12 @@
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
+  --color-brand: var(--brand);
+  --font-sans: var(--font-inter-tight);
   --font-mono: var(--font-geist-mono);
-  --color-sidebar-ring: var(--sidebar-ring);
-  --color-sidebar-border: var(--sidebar-border);
-  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
-  --color-sidebar-accent: var(--sidebar-accent);
-  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
-  --color-sidebar-primary: var(--sidebar-primary);
-  --color-sidebar-foreground: var(--sidebar-foreground);
-  --color-sidebar: var(--sidebar);
-  --color-chart-5: var(--chart-5);
-  --color-chart-4: var(--chart-4);
-  --color-chart-3: var(--chart-3);
-  --color-chart-2: var(--chart-2);
-  --color-chart-1: var(--chart-1);
+  --font-pixel: var(--font-silkscreen);
+  --color-ember: var(--ember);
+  --color-rose: var(--rose);
   --color-ring: var(--ring);
   --color-input: var(--input);
   --color-border: var(--border);
@@ -33,224 +24,331 @@
   --color-secondary: var(--secondary);
   --color-primary-foreground: var(--primary-foreground);
   --color-primary: var(--primary);
-  --color-popover-foreground: var(--popover-foreground);
-  --color-popover: var(--popover);
   --color-card-foreground: var(--card-foreground);
   --color-card: var(--card);
-  --radius-sm: calc(var(--radius) - 4px);
-  --radius-md: calc(var(--radius) - 2px);
-  --radius-lg: var(--radius);
-  --radius-xl: calc(var(--radius) + 4px);
+  --radius-sm: 0.375rem;
+  --radius-md: 0.625rem;
+  --radius-lg: 1rem;
+  --radius-xl: 1.5rem;
 }
 
+/* Ember palette: grainy grey paper, ink, an ember-to-rose glow. --brand is the text-safe ember. */
 :root {
-  --radius: 0.625rem;
-  --portfolio-accent: oklch(0.72 0.18 55);
-  --portfolio-accent-soft: oklch(0.72 0.18 55 / 14%);
-  --portfolio-grid-dot: oklch(0.25 0.01 285 / 12%);
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.141 0.005 285.823);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.141 0.005 285.823);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.141 0.005 285.823);
-  --primary: oklch(0.21 0.006 285.885);
-  --primary-foreground: oklch(0.985 0 0);
-  --secondary: oklch(0.967 0.001 286.375);
-  --secondary-foreground: oklch(0.21 0.006 285.885);
-  --muted: oklch(0.967 0.001 286.375);
-  --muted-foreground: oklch(0.552 0.016 285.938);
-  --accent: oklch(0.967 0.001 286.375);
-  --accent-foreground: oklch(0.21 0.006 285.885);
-  --destructive: oklch(0.577 0.245 27.325);
-  --border: oklch(0.92 0.004 286.32);
-  --input: oklch(0.92 0.004 286.32);
-  --ring: oklch(0.705 0.015 286.067);
-  --chart-1: oklch(0.646 0.222 41.116);
-  --chart-2: oklch(0.6 0.118 184.704);
-  --chart-3: oklch(0.398 0.07 227.392);
-  --chart-4: oklch(0.828 0.189 84.429);
-  --chart-5: oklch(0.769 0.188 70.08);
-  --sidebar: oklch(0.985 0 0);
-  --sidebar-foreground: oklch(0.141 0.005 285.823);
-  --sidebar-primary: oklch(0.21 0.006 285.885);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.967 0.001 286.375);
-  --sidebar-accent-foreground: oklch(0.21 0.006 285.885);
-  --sidebar-border: oklch(0.92 0.004 286.32);
-  --sidebar-ring: oklch(0.705 0.015 286.067);
+  --brand: #a8401a;
+  --ember: #f07a3a;
+  --rose: #e2808c;
+  --background: #d9dadc;
+  --foreground: #141414;
+  --card: #e6e7e9;
+  --card-foreground: #141414;
+  --primary: #141414;
+  --primary-foreground: #f4f3ef;
+  --secondary: #e6e7e9;
+  --secondary-foreground: #141414;
+  --muted: #cfd0d3;
+  --muted-foreground: #4a4a4a;
+  --accent: #cfd0d3;
+  --accent-foreground: #141414;
+  --destructive: #b3261e;
+  --border: rgb(20 20 20 / 0.14);
+  --input: #141414;
+  --ring: #a8401a;
+  --glow-strength: 1;
 }
 
 .dark {
-  --portfolio-accent: oklch(0.78 0.17 65);
-  --portfolio-accent-soft: oklch(0.78 0.17 65 / 13%);
-  --portfolio-grid-dot: oklch(0.92 0.01 285 / 10%);
-  --background: oklch(0.141 0.005 285.823);
-  --foreground: oklch(0.985 0 0);
-  --card: oklch(0.21 0.006 285.885);
-  --card-foreground: oklch(0.985 0 0);
-  --popover: oklch(0.21 0.006 285.885);
-  --popover-foreground: oklch(0.985 0 0);
-  --primary: oklch(0.92 0.004 286.32);
-  --primary-foreground: oklch(0.21 0.006 285.885);
-  --secondary: oklch(0.274 0.006 286.033);
-  --secondary-foreground: oklch(0.985 0 0);
-  --muted: oklch(0.274 0.006 286.033);
-  --muted-foreground: oklch(0.705 0.015 286.067);
-  --accent: oklch(0.274 0.006 286.033);
-  --accent-foreground: oklch(0.985 0 0);
-  --destructive: oklch(0.704 0.191 22.216);
-  --border: oklch(1 0 0 / 10%);
-  --input: oklch(1 0 0 / 15%);
-  --ring: oklch(0.552 0.016 285.938);
-  --chart-1: oklch(0.488 0.243 264.376);
-  --chart-2: oklch(0.696 0.17 162.48);
-  --chart-3: oklch(0.769 0.188 70.08);
-  --chart-4: oklch(0.627 0.265 303.9);
-  --chart-5: oklch(0.645 0.246 16.439);
-  --sidebar: oklch(0.21 0.006 285.885);
-  --sidebar-foreground: oklch(0.985 0 0);
-  --sidebar-primary: oklch(0.488 0.243 264.376);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.274 0.006 286.033);
-  --sidebar-accent-foreground: oklch(0.985 0 0);
-  --sidebar-border: oklch(1 0 0 / 10%);
-  --sidebar-ring: oklch(0.552 0.016 285.938);
+  --brand: #ff9a5c;
+  --ember: #e8642c;
+  --rose: #c95f6d;
+  --background: #0f0f10;
+  --foreground: #ecebe8;
+  --card: #18181a;
+  --card-foreground: #ecebe8;
+  --primary: #ecebe8;
+  --primary-foreground: #0f0f10;
+  --secondary: #18181a;
+  --secondary-foreground: #ecebe8;
+  --muted: #1d1d20;
+  --muted-foreground: #a6a5a0;
+  --accent: #1d1d20;
+  --accent-foreground: #ecebe8;
+  --destructive: #ff6b5e;
+  --border: rgb(236 235 232 / 0.12);
+  --input: #ecebe8;
+  --ring: #ff9a5c;
+  --glow-strength: 0.7;
 }
 
 @layer base {
   * {
-    @apply border-border outline-ring/50;
+    @apply border-border;
   }
+
+  html {
+    scroll-behavior: smooth;
+    scroll-padding-top: 4rem;
+  }
+
   body {
     @apply bg-background text-foreground;
     overflow-x: clip;
   }
-  
-  html {
-    scroll-behavior: smooth;
+
+  /* Film grain: grayscale noise on a fixed layer with no blend mode, so scrolling never re-blends the viewport. */
+  body::after {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: 60;
+    pointer-events: none;
+    opacity: 0.07;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+
+  .dark body::after {
+    opacity: 0.04;
+    filter: invert(1);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--brand);
+    outline-offset: 3px;
+  }
+
+  ::selection {
+    background: var(--ember);
+    color: #141414;
   }
 }
 
-.section-kicker {
-  color: var(--portfolio-accent);
-  font-family: var(--font-geist-mono), monospace;
-  font-size: 0.75rem;
-  font-weight: 600;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
-}
-
-.editorial-grid {
-  background-image:
-    linear-gradient(to right, var(--portfolio-grid-dot) 1px, transparent 1px),
-    linear-gradient(to bottom, var(--portfolio-grid-dot) 1px, transparent 1px);
-  background-position: center;
-  background-size: 72px 72px;
-  mask-image: linear-gradient(to bottom, black 12%, black 76%, transparent 100%);
-}
-
-.editorial-portrait-frame::after {
-  content: "";
-  position: absolute;
-  inset: 0.8rem;
-  border: 1px solid color-mix(in oklab, var(--portfolio-accent) 22%, transparent);
-  pointer-events: none;
-}
-
-.editorial-link {
+/* Text link with an underline that draws in on hover. */
+.ember-link {
   display: inline-flex;
   align-items: center;
-  gap: 0.45rem;
-  color: var(--muted-foreground);
-  text-decoration-color: transparent;
-  text-underline-offset: 0.3rem;
-  transition: color 180ms ease, text-decoration-color 180ms ease;
+  gap: 0.4rem;
+  min-height: 2.75rem;
+  font-weight: 500;
+  background-image: linear-gradient(currentColor, currentColor);
+  background-position: 0 calc(50% + 0.75em);
+  background-repeat: no-repeat;
+  background-size: 0% 1px;
+  transition: background-size 220ms cubic-bezier(0.22, 1, 0.36, 1), color 160ms ease;
 }
 
-.editorial-link:hover,
-.editorial-link:focus-visible {
-  color: var(--portfolio-accent);
-  text-decoration-line: underline;
-  text-decoration-color: color-mix(in oklab, var(--portfolio-accent) 55%, transparent);
+.ember-link:hover,
+.ember-link:focus-visible {
+  color: var(--brand);
+  background-size: 100% 1px;
 }
 
-.editorial-arrow {
-  transition: transform 180ms ease, color 180ms ease;
+.ember-arrow {
+  transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-:is(a, button):hover .editorial-arrow,
-:is(a, button):focus-visible .editorial-arrow,
-.group:hover .editorial-arrow,
-.group:focus-within .editorial-arrow {
-  transform: translate(4px, -4px);
+:is(a, button):hover .ember-arrow,
+:is(a, button):focus-visible .ember-arrow,
+.group:hover .ember-arrow {
+  transform: translate(3px, -3px);
 }
 
-.story-scroll-shell {
+/* Warm radial glow; the hero uses it full-bleed, sections use a faint copy. */
+.ember-glow {
+  pointer-events: none;
+  background:
+    radial-gradient(60% 55% at 22% 78%, color-mix(in oklab, var(--ember) calc(var(--glow-strength) * 85%), transparent), transparent 70%),
+    radial-gradient(55% 50% at 80% 82%, color-mix(in oklab, var(--rose) calc(var(--glow-strength) * 75%), transparent), transparent 70%),
+    radial-gradient(40% 40% at 50% 100%, color-mix(in oklab, #f5c27a calc(var(--glow-strength) * 60%), transparent), transparent 70%);
+  filter: blur(24px);
+}
+
+/* Giant pixel name: translucent cream that floats over the portrait, softly out of focus. */
+.pixel-name {
+  font-family: var(--font-silkscreen);
+  font-weight: 700;
+  line-height: 0.8;
+  letter-spacing: -0.03em;
+  color: rgb(255 238 214 / 0.78);
+  text-shadow: 0 0 40px rgb(255 214 170 / 0.5);
+}
+
+/* On phones the name sits on bare paper rather than the glow, so light mode tints it ember to stay visible. */
+@media (max-width: 639px) {
+  :root:not(.dark) .pixel-name {
+    color: rgb(168 64 26 / 0.34);
+    text-shadow: none;
+  }
+}
+
+/* Warm haze over the lower half: blurs the portrait into the glow, as in a long-lens photo. */
+.hero-haze {
+  background: linear-gradient(to top,
+    color-mix(in oklab, var(--ember) calc(var(--glow-strength) * 55%), transparent) 0%,
+    color-mix(in oklab, var(--rose) calc(var(--glow-strength) * 35%), transparent) 45%,
+    transparent 100%);
+  backdrop-filter: blur(14px) saturate(1.2);
+  -webkit-backdrop-filter: blur(14px) saturate(1.2);
+  mask-image: linear-gradient(to top, black 40%, transparent);
+  -webkit-mask-image: linear-gradient(to top, black 40%, transparent);
+}
+
+/* Burnt-ember scrim behind the white roles so they clear WCAG contrast on the light haze. */
+.hero-roles {
+  isolation: isolate;
+}
+
+.hero-roles::before {
+  content: "";
+  position: absolute;
+  inset: -55% -25% -90% -75%;
+  z-index: -1;
+  pointer-events: none;
+  background: radial-gradient(closest-side at 38% 50%, rgb(104 34 8 / 0.9), rgb(104 34 8 / 0.66) 60%, transparent);
+  filter: blur(12px);
+}
+
+/* On dark, white already clears the black shirt; the scrim would only muddy it. */
+.dark .hero-roles::before {
+  display: none;
+}
+
+.dark .hero-haze {
+  background: linear-gradient(to top,
+    color-mix(in oklab, var(--ember) 32%, transparent) 0%,
+    color-mix(in oklab, var(--rose) 16%, transparent) 45%,
+    transparent 100%);
+}
+
+/* Pointer depth: each layer drifts by its own --depth, so the hero reads as stacked planes. */
+.hero-depth {
+  translate: calc(var(--px, 0) * var(--depth)) calc(var(--py, 0) * var(--depth));
+  transition: translate 900ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Three stepped translucent pixels under the greeting, floating out of phase. */
+.hero-pixels {
   position: relative;
+  height: 5.5rem;
 }
 
-.story-stage {
-  background: var(--background);
+.hero-pixels span {
+  position: absolute;
+  width: 2.6rem;
+  height: 2.6rem;
+  border-radius: 0.35rem;
+  background: rgb(255 255 255 / 0.5);
+  backdrop-filter: blur(6px);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.6), 0 12px 30px -12px rgb(0 0 0 / 0.25);
+  animation: pixel-float 6s ease-in-out infinite;
 }
 
-.story-marker {
-  display: grid;
-  grid-template-columns: 2.5rem 1fr;
-  border-left: 1px solid var(--border);
-  padding: 0.45rem 0 0.45rem 1rem;
-  color: var(--muted-foreground);
-  font-family: var(--font-geist-mono), monospace;
-  font-size: 0.7rem;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  transition: border-color 180ms ease, color 180ms ease;
+.hero-pixels span:nth-child(1) { left: 2.5rem; top: 0; }
+.hero-pixels span:nth-child(2) { left: 4.6rem; top: 1.4rem; opacity: 0.75; animation-delay: -2s; }
+.hero-pixels span:nth-child(3) { left: 6.7rem; top: 2.8rem; opacity: 0.5; animation-delay: -4s; }
+
+.dark .hero-pixels span {
+  background: rgb(255 255 255 / 0.12);
 }
 
-.story-marker[data-active="true"] {
-  border-left-color: var(--portfolio-accent);
+@keyframes pixel-float {
+  50% { transform: translateY(-8px) rotate(6deg); }
+}
+
+.ember-card {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: color-mix(in oklab, var(--card) 62%, transparent);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  transition: border-color 220ms ease, box-shadow 320ms ease;
+}
+
+.ember-card:hover {
+  border-color: color-mix(in oklab, var(--ember) 45%, var(--border));
+  box-shadow: 0 24px 60px -30px color-mix(in oklab, var(--ember) 55%, transparent);
+}
+
+/* Screenshots already carry their own device frame: no extra border, just a soft fade at the bottom. */
+.phone-frame {
+  filter: drop-shadow(0 24px 28px rgb(0 0 0 / 0.3));
+  -webkit-mask-image: linear-gradient(to bottom, black 74%, transparent 100%);
+  mask-image: linear-gradient(to bottom, black 74%, transparent 100%);
+}
+
+.phone-frame > img {
+  border-radius: 1.25rem;
+}
+
+/* Project row: two screens side by side, the second set lower; each lifts on hover. */
+.phone-stack {
+  gap: 0.75rem;
+}
+
+.phone-stack .phone-frame {
+  transition: transform 500ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.phone-stack .phone-frame:nth-child(2) {
+  margin-top: 2.5rem;
+}
+
+.phone-stack .phone-frame:hover {
+  transform: translateY(-8px);
+}
+
+/* How I build: a sticky stage; JS sets data-active and --story-progress. */
+.story-phrase {
+  grid-area: 1 / 1;
+  clip-path: inset(0 0 100% 0);
+  transform: translateY(0.4em);
+  opacity: 0;
+  transition:
+    clip-path 620ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 620ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 300ms ease;
+}
+
+.story-phrase[data-active="true"] {
+  clip-path: inset(-0.1em -0.1em -0.25em -0.1em);
+  transform: none;
+  opacity: 1;
+}
+
+.story-numeral {
+  grid-area: 1 / 1;
+  opacity: 0;
+  transform: translateY(30%);
+  transition: opacity 300ms ease, transform 520ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.story-numeral[data-active="true"] {
+  opacity: 1;
+  transform: none;
+}
+
+.story-step[data-active="true"] {
   color: var(--foreground);
 }
 
-.custom-cursor {
-  position: fixed;
-  inset: 0;
-  z-index: 100;
-  pointer-events: none;
-  opacity: 1;
-  transition: opacity 120ms ease;
+.story-step[data-active="true"] .story-step-bar {
+  background: linear-gradient(90deg, var(--ember), var(--rose));
+  transform: scaleX(1);
 }
 
-.custom-cursor[data-visible="false"],
-.custom-cursor[data-hidden="true"] {
-  opacity: 0;
+.story-step-bar {
+  transform-origin: left;
+  transform: scaleX(0.25);
+  transition: transform 420ms cubic-bezier(0.22, 1, 0.36, 1), background-color 200ms ease;
 }
 
-.cursor-dot,
-.cursor-ring {
-  position: fixed;
-  left: 0;
-  top: 0;
-  display: block;
-  border-radius: 9999px;
-  will-change: transform;
-}
-
-.cursor-dot {
-  width: 6px;
-  height: 6px;
-  background: var(--portfolio-accent);
-}
-
-.cursor-ring {
-  width: 36px;
-  height: 36px;
-  border: 1px solid color-mix(in oklab, var(--portfolio-accent) 72%, transparent);
+.story-progress {
+  transform-origin: left;
+  transform: scaleX(var(--story-progress, 0));
 }
 
 .contact-input {
   min-height: 2.75rem;
   border-width: 0 0 1px !important;
+  border-color: color-mix(in oklab, var(--foreground) 35%, transparent) !important;
   border-radius: 0 !important;
   background: transparent !important;
   padding-left: 0 !important;
@@ -259,7 +357,8 @@
 }
 
 .contact-input:focus-visible {
-  border-color: var(--portfolio-accent) !important;
+  border-color: var(--brand) !important;
+  border-bottom-width: 2px !important;
   outline: none !important;
 }
 
@@ -267,72 +366,34 @@
   border-color: var(--destructive) !important;
 }
 
-@layer utilities {
-  .text-gradient {
-    background-image: linear-gradient(
-      120deg,
-      oklch(0.7 0.15 55),
-      oklch(0.75 0.18 75)
-    );
-    color: transparent;
-    background-clip: text;
-    -webkit-background-clip: text;
-  }
-
-  .dark .text-gradient {
-    background-image: linear-gradient(
-      120deg,
-      oklch(0.85 0.12 65),
-      oklch(0.78 0.14 55)
-    );
-  }
-
-  .line-clamp-2 {
-    display: -webkit-box;
-    -webkit-line-clamp: 2;
-    -webkit-box-orient: vertical;
-    overflow: hidden;
-  }
-  
-}
-
-@media (hover: hover) and (pointer: fine) {
-  body.custom-cursor-enabled,
-  body.custom-cursor-enabled a,
-  body.custom-cursor-enabled button,
-  body.custom-cursor-enabled [role="button"] {
-    cursor: none;
-  }
-
-  body.custom-cursor-enabled input,
-  body.custom-cursor-enabled textarea,
-  body.custom-cursor-enabled select,
-  body.custom-cursor-enabled [contenteditable="true"] {
-    cursor: text;
-  }
-}
-
 @media (min-width: 768px) {
-  .story-scroll-shell {
-    min-height: 320vh;
+  .story-shell {
+    min-height: 260vh;
   }
 
   .story-stage {
-    min-height: 100svh;
     position: sticky;
     top: 0;
-  }
-}
-
-@media (hover: none), (pointer: coarse) {
-  .custom-cursor {
-    display: none;
+    min-height: 100svh;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
+  }
+
+  .js .reveal:not([data-revealed]) {
+    opacity: 1;
+    translate: none;
+    filter: none;
+  }
+
+  .hero-intro,
+  .hero-intro * {
+    opacity: 1 !important;
+    transform: none !important;
+    clip-path: none !important;
   }
 
   *,
@@ -344,22 +405,13 @@
     transition-duration: 0.01ms !important;
   }
 
-  .custom-cursor {
-    display: none !important;
-  }
-
-  body.custom-cursor-enabled,
-  body.custom-cursor-enabled * {
-    cursor: auto !important;
-  }
-
-  .story-scroll-shell {
+  .story-shell {
     min-height: 0;
   }
 
   .story-stage {
-    min-height: auto;
     position: static;
+    min-height: auto;
   }
 
   .story-desktop {
@@ -367,6 +419,88 @@
   }
 
   .story-mobile {
-    display: grid !important;
+    position: static !important;
+    width: auto !important;
+    height: auto !important;
+    margin: 0 auto !important;
+    padding: 4rem 1.5rem !important;
+    overflow: visible !important;
+    clip: auto !important;
+    white-space: normal !important;
   }
+}
+
+/* Section numbers follow page order, so reordering sections never leaves stale numbers. */
+main {
+  counter-reset: section;
+}
+
+.counted {
+  counter-increment: section;
+}
+
+.section-index::before {
+  content: counter(section, decimal-leading-zero);
+}
+
+.counted:nth-of-type(odd) .section-glow {
+  left: -25%;
+}
+
+.counted:nth-of-type(even) .section-glow {
+  right: -25%;
+}
+
+/* Scroll reveal: hidden only when JS is confirmed running (see layout.tsx); ends on filter:none so glass inside keeps working. */
+.reveal {
+  transition:
+    opacity 800ms cubic-bezier(0.22, 1, 0.36, 1),
+    translate 800ms cubic-bezier(0.22, 1, 0.36, 1),
+    filter 800ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.js .reveal:not([data-revealed]) {
+  opacity: 0;
+  translate: 0 28px;
+  filter: blur(6px);
+}
+
+/* Hero intro runs in framer-motion; without JS or with reduced motion its start state must never stick. */
+html:not(.js) .hero-intro *,
+html:not(.js) .hero-intro {
+  opacity: 1 !important;
+  transform: none !important;
+  filter: none !important;
+  clip-path: none !important;
+}
+
+html:not(.js) .hero-intro .pixel-name {
+  filter: blur(3px) !important;
+}
+
+/* 3D tilt and magnetic pull; JS writes the transform, CSS eases it. */
+.tilt {
+  position: relative;
+  transform-style: preserve-3d;
+  transition: transform 600ms cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
+}
+
+.tilt.ember-card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(420px circle at var(--mx, 50%) var(--my, 50%), rgb(255 220 180 / 0.18), transparent 45%);
+  transition: opacity 300ms ease;
+}
+
+.tilt.ember-card:hover::after {
+  opacity: 1;
+}
+
+.magnetic {
+  transition: transform 400ms cubic-bezier(0.22, 1, 0.36, 1);
 }
