@@ -1,79 +1,48 @@
 "use client"
 
 import { useAnimeScope } from "@/components/motion"
-import { animate, onScroll, scrambleText, type Scope } from "animejs"
-import { useCallback } from "react"
+import { onScroll, type Scope } from "animejs"
+import { useCallback, type MouseEvent } from "react"
 
-type ScrollStoryStep = {
-  index: string
-  phrase: string
-  label: string
+const storySteps = [
+  { label: "Distill", phrase: "distilling complex journeys into effortless mobile moments." },
+  { label: "Protect", phrase: "engineering quiet confidence into every financial interaction." },
+  { label: "Systemize", phrase: "turning repeated decisions into systems that scale." },
+  { label: "Share", phrase: "releasing hard-won patterns as tools others can reuse." },
+]
+
+const pad = (index: number) => String(index + 1).padStart(2, "0")
+
+function setActive(root: HTMLElement, activeIndex: number) {
+  root.querySelectorAll<HTMLElement>("[data-step]").forEach((node) => {
+    node.dataset.active = String(Number(node.dataset.step) === activeIndex)
+  })
 }
 
-const storySteps: ScrollStoryStep[] = [
-  {
-    index: "01",
-    phrase: "distilling complex journeys into effortless mobile moments.",
-    label: "Distill",
-  },
-  {
-    index: "02",
-    phrase: "engineering quiet confidence into every financial interaction.",
-    label: "Protect",
-  },
-  {
-    index: "03",
-    phrase: "turning repeated decisions into systems that scale.",
-    label: "Systemize",
-  },
-  {
-    index: "04",
-    phrase: "releasing hard-won patterns as tools others can reuse.",
-    label: "Share",
-  },
-]
+/** Scrolls so the given step sits in the middle of its slice of the pinned range. */
+function scrollToStep(event: MouseEvent<HTMLButtonElement>, index: number) {
+  const shell = event.currentTarget.closest<HTMLElement>(".story-shell")
+  if (!shell) return
+  const range = shell.offsetHeight - window.innerHeight
+  const top = shell.getBoundingClientRect().top + window.scrollY + ((index + 0.5) / storySteps.length) * range
+  window.scrollTo({ top, behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" })
+}
 
 export function ScrollStorySection() {
   const setupStory = useCallback((scope: Scope, root: HTMLElement) => {
     if (scope.matches.reduceMotion) return
-
-    const phrase = root.querySelector<HTMLElement>(".story-phrase")
-    const markers = Array.from(root.querySelectorAll<HTMLElement>(".story-marker"))
-    if (!phrase) return
-
     let activeIndex = 0
-
-    const activate = (nextIndex: number) => {
-      if (nextIndex === activeIndex) return
-      activeIndex = nextIndex
-
-      markers.forEach((marker, index) => {
-        marker.dataset.active = String(index === activeIndex)
-      })
-
-      animate(phrase, {
-        textContent: scrambleText({
-          text: storySteps[activeIndex].phrase,
-          chars: "lowercase",
-          cursor: "_",
-          revealRate: 100,
-          settleDuration: 140,
-          settleRate: 60,
-          perturbation: 0.06,
-        }),
-      })
-    }
 
     onScroll({
       target: root,
       enter: "start start",
       leave: "end end",
       onUpdate: (observer) => {
-        const nextIndex = Math.min(
-          storySteps.length - 1,
-          Math.floor(observer.progress * storySteps.length)
-        )
-        activate(nextIndex)
+        root.style.setProperty("--story-progress", String(observer.progress))
+        const nextIndex = Math.min(storySteps.length - 1, Math.floor(observer.progress * storySteps.length))
+        if (nextIndex === activeIndex) return
+        activeIndex = nextIndex
+        setActive(root, activeIndex)
       },
     })
   }, [])
@@ -81,58 +50,78 @@ export function ScrollStorySection() {
   const sectionRef = useAnimeScope<HTMLElement>(setupStory)
 
   return (
-    <section ref={sectionRef} className="story-scroll-shell border-y border-border" aria-labelledby="story-title">
-      <div className="story-stage">
-        <div className="story-desktop mx-auto hidden min-h-screen max-w-7xl grid-cols-[0.38fr_1fr] items-center gap-16 px-6 md:grid lg:px-8">
-          <div>
-            <p className="section-kicker">How I build</p>
-            <p className="mt-4 max-w-xs text-sm leading-relaxed text-muted-foreground">
-              Four decisions shape how I move from a hard problem to a product people trust.
+    <section ref={sectionRef} id="process" aria-labelledby="process-title" className="counted story-shell border-t border-border">
+      <div className="story-stage flex flex-col">
+        <div className="story-desktop mx-auto hidden w-full max-w-7xl flex-1 grid-cols-12 items-center gap-8 px-6 md:grid lg:px-8">
+          <div className="col-span-3 self-stretch py-24">
+            <p className="text-sm font-medium tabular-nums" aria-hidden>
+              <span className="section-index font-pixel text-base text-brand" />
+              <span className="ml-3">How I build</span>
             </p>
-            <ol className="mt-10 space-y-4" aria-hidden>
+            <ol className="mt-12 space-y-1" aria-label="Jump to step">
               {storySteps.map((step, index) => (
-                <li
-                  key={step.index}
-                  className="story-marker"
-                  data-active={String(index === 0)}
-                >
-                  <span>{step.index}</span>
-                  <span>{step.label}</span>
+                <li key={step.label}>
+                  <button
+                    type="button"
+                    data-step={index}
+                    data-active={String(index === 0)}
+                    onClick={(event) => scrollToStep(event, index)}
+                    className="story-step flex min-h-11 w-full items-center gap-4 text-left text-sm font-medium text-muted-foreground transition-colors hover:text-foreground"
+                  >
+                    <span className="story-step-bar h-px w-10 bg-muted-foreground" aria-hidden />
+                    <span className="tabular-nums">{pad(index)}</span>
+                    {step.label}
+                  </button>
                 </li>
               ))}
             </ol>
           </div>
 
-          <div>
-            <p id="story-title" className="text-lg text-muted-foreground sm:text-xl">
-              I build by
-            </p>
-            <p className="story-phrase mt-3 min-h-[2.2em] max-w-4xl text-5xl font-semibold leading-[0.96] tracking-[-0.055em] lg:text-7xl">
-              {storySteps[0].phrase}
-            </p>
+          <div className="col-span-9" aria-hidden>
+            <div className="grid font-pixel text-[clamp(6rem,14vw,12rem)] leading-none text-brand">
+              {storySteps.map((step, index) => (
+                <span key={step.label} className="story-numeral" data-step={index} data-active={String(index === 0)}>
+                  {pad(index)}
+                </span>
+              ))}
+            </div>
+            <p className="mt-8 text-xl text-muted-foreground">I build by</p>
+            <div className="mt-3 grid max-w-4xl text-5xl font-medium italic leading-[1] tracking-[-0.045em] text-balance lg:text-6xl">
+              {storySteps.map((step, index) => (
+                <p key={step.label} className="story-phrase" data-step={index} data-active={String(index === 0)}>
+                  {step.phrase}
+                </p>
+              ))}
+            </div>
           </div>
         </div>
 
-        <div className="story-mobile mx-auto grid max-w-7xl gap-8 px-4 py-20 md:hidden">
+        <div className="hidden h-px bg-border md:block" aria-hidden>
+          <div className="story-progress h-px bg-gradient-to-r from-ember to-rose" />
+        </div>
+
+        <div className="story-mobile mx-auto grid w-full max-w-7xl gap-8 px-4 py-16 sm:px-6 md:sr-only">
           <div>
-            <p className="section-kicker">How I build</p>
-            <h2 className="mt-3 text-3xl font-semibold tracking-tight">Four moves behind every product.</h2>
+            <p className="text-sm font-medium tabular-nums">
+              <span className="section-index font-pixel text-base text-brand" />
+              <span className="ml-3">How I build</span>
+            </p>
+            <h2 id="process-title" className="mt-6 text-4xl font-medium italic leading-[1] tracking-[-0.045em]">
+              Four moves behind every product.
+            </h2>
           </div>
-          <ol className="divide-y divide-border border-y border-border">
-            {storySteps.map((step) => (
-              <li key={step.index} className="grid grid-cols-[2.5rem_1fr] gap-3 py-5">
-                <span className="font-mono text-xs text-orange-500">{step.index}</span>
-                <span className="text-lg font-medium">{step.phrase}</span>
+          <ol className="border-b border-border">
+            {storySteps.map((step, index) => (
+              <li key={step.label} className="grid grid-cols-[3rem_1fr] gap-3 border-t border-border py-5">
+                <span className="text-sm font-medium tabular-nums text-brand">{pad(index)}</span>
+                <span>
+                  <span className="block text-sm font-medium text-muted-foreground">{step.label}</span>
+                  <span className="mt-1 block text-lg font-medium leading-snug">I build by {step.phrase}</span>
+                </span>
               </li>
             ))}
           </ol>
         </div>
-
-        <ol className="sr-only">
-          {storySteps.map((step) => (
-            <li key={step.index}>{step.phrase}</li>
-          ))}
-        </ol>
       </div>
     </section>
   )

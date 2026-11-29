@@ -1,165 +1,83 @@
-import { ArrowUpRight, Github } from "lucide-react"
+import Image from "next/image"
 import Link from "next/link"
-
-const projects = [
-  {
-    id: 4,
-    name: "Creolytix",
-    icon: "🧠",
-    summary:
-      "An AI-powered resilience platform that turns multi-source risk signals into contextual alerts, interactive maps, and coordinated incident response for assets, travellers, and operations.",
-    highlights: [
-      "Built the React Native mobile experience for real-time operational-risk monitoring and AI-assisted incident intelligence.",
-      "Delivered alerts, map-based risk context, incident views, and mobile collaboration flows that help teams understand and respond to critical events faster.",
-    ],
-    demo: "https://creolytix.io/",
-    demoAPP: "https://play.google.com/store/apps/details?id=com.creolytix&hl=en&pli=1",
-    demoIOS: "https://apps.apple.com/gb/app/creolytix/id6768271609",
-    technology: ["React Native", "REST API", "Real-time Data", "AI Integration"],
-  },
-  {
-    id: 5,
-    name: "Prime Now",
-    icon: "💳",
-    summary:
-      "A mobile-first banking app from Prime Bank PLC for digital onboarding, everyday money management, payments, savings, and secure card experiences—including Bangladesh's first numberless card.",
-    highlights: [
-      "Developed secure Flutter journeys across onboarding, account management, payments, transfers, cards, and real-time account activity.",
-      "Shipped customer-facing features to a production banking app with 10K+ Google Play downloads, making everyday banking more accessible on mobile.",
-    ],
-    demo: "https://primenow.ai/",
-    demoAPP: "https://play.google.com/store/apps/details?id=com.primenow.app",
-    demoIOS: "https://apps.apple.com/gb/app/prime-now-app/id6759029598",
-    technology: ["Flutter", "Fintech", "Secure Payments"],
-  },
-  {
-    id: 6,
-    name: "SalesPype",
-    icon: "📊",
-    summary:
-      "An all-in-one CRM that brings lead management, marketing automation, sales pipelines, appointments, calling, and customer conversations into one workspace.",
-    highlights: [
-      "Developed and maintained the cross-platform React Native application for sales teams on iOS and Android.",
-      "Built contact, messaging, calling, campaign, and pipeline workflows so teams could follow up with leads and manage conversations away from the desktop.",
-    ],
-    demo: "https://salespype.com/",
-    demoAPP: "https://play.google.com/store/apps/details?id=com.salespypeprov2",
-    demoIOS: "https://apps.apple.com/us/app/salespype/id1538315340",
-    technology: ["React Native", "CRM System", "Automation", "API Integration"],
-  },
-  {
-    id: 7,
-    name: "FTPO (Find The Perfect Outfits)",
-    icon: "👕",
-    summary:
-      "A fashion discovery platform for curated looks from established and emerging designers, with an emphasis on sustainable, diverse, and inclusive brands.",
-    highlights: [
-      "Developed React Native discovery flows for curated outfits, designer collections, and sustainability-focused fashion content.",
-      "Created a streamlined mobile browsing experience that makes discovering styles, small businesses, and retailers faster on the go.",
-    ],
-    demo: "https://findtheperfectoutfits.com/",
-    technology: ["React Native", "E-commerce", "Recommendation System"],
-  },
-  {
-    id: 8,
-    name: "Learnyx",
-    icon: "🎮",
-    summary:
-      "An education platform that makes reading feel like play through character-driven stories, sports challenges, team building, friendly competition, and rewards.",
-    highlights: [
-      "Developed the React Native mobile experience for game-based reading and math practice for learners ages 8–14.",
-      "Implemented interactive challenges, team building, rewards, and progress tracking to make standards-aligned practice more engaging for students, parents, and teachers.",
-    ],
-    demo: "https://www.learnyx.com/",
-    demoAPP: "https://play.google.com/store/apps/details?id=com.learnyx.litzone",
-    demoIOS: "https://apps.apple.com/us/app/learnix-ai/id6751657270",
-    technology: ["React Native", "EdTech", "Gamification"],
-  }
-]
+import { ArrowUpRight } from "lucide-react"
+import { Section } from "@/components/section"
+import { projectLinks, projectPath, projectPlatforms, projects } from "@/lib/projects"
 
 export function ProjectsSection() {
   return (
-    <section id="projects" aria-labelledby="projects-title" className="border-y border-border bg-muted/20 py-20 sm:py-28">
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div className="grid gap-8 border-b border-border pb-10 lg:grid-cols-[0.65fr_1.35fr] lg:items-end">
-          <div>
-            <p className="section-kicker">Selected work</p>
-            <h2 id="projects-title" className="mt-3 text-4xl font-medium tracking-[-0.04em] sm:text-5xl">
-              Products built for real-world use.
-            </h2>
-          </div>
-          <p className="max-w-2xl text-base leading-7 text-muted-foreground lg:justify-self-end lg:text-lg">
-            Mobile products spanning fintech, operations, CRM, education, and commerce—shaped around the people using them.
-          </p>
-        </div>
+    <Section
+      id="projects"
+      label="Selected work"
+      title="Products built for real-world use."
+      intro="Mobile products across fintech, risk intelligence, CRM, education, and commerce. Each one has a short case study."
+    >
+      <ol className="border-b border-border">
+        {projects.map((project, index) => (
+          <li key={project.slug} className="group grid gap-8 border-t border-border py-10 md:grid-cols-9 md:gap-6 md:py-14">
+            <span className="font-pixel text-base text-brand md:col-span-1">
+              {String(index + 1).padStart(2, "0")}
+            </span>
 
-        <div>
-          {projects.map((project, index) => (
-            <article
-              key={project.id}
-              className="group grid gap-7 border-b border-border py-9 md:grid-cols-[6rem_0.7fr_1.3fr] md:py-12"
-            >
-              <div className="flex items-center justify-between md:block">
-                <span className="font-mono text-sm text-muted-foreground">{String(index + 1).padStart(2, "0")}</span>
-                <span className="text-2xl md:mt-6 md:block" aria-hidden>{project.icon}</span>
-              </div>
+            <div className="md:col-span-5">
+              <h3 className="text-3xl font-medium italic tracking-[-0.04em] sm:text-5xl">
+                <Link href={projectPath(project)} className="transition-colors duration-200 hover:text-brand">
+                  {project.name}
+                </Link>
+              </h3>
+              <p className="mt-4 max-w-[58ch] leading-relaxed text-foreground/80">{project.summary}</p>
+              <p className="mt-5 max-w-[58ch] text-sm leading-relaxed">
+                <span className="font-semibold text-brand">Result </span>
+                {project.caseStudy.result}
+              </p>
 
-              <div>
-                <h3 className="text-2xl font-medium tracking-tight sm:text-3xl">{project.name}</h3>
-                <ul className="mt-5 flex flex-wrap gap-x-4 gap-y-2" aria-label={`${project.name} technologies`}>
-                  {project.technology.map((tech) => (
-                    <li key={tech} className="font-mono text-[11px] uppercase tracking-[0.08em] text-foreground/65">
-                      {tech}
-                    </li>
-                  ))}
-                </ul>
-              </div>
-
-              <div>
-                <p className="max-w-3xl text-base leading-7 text-foreground/85 sm:text-lg">
-                  {project.summary}
-                </p>
-                <p className="mt-6 font-mono text-[10px] uppercase tracking-[0.14em] text-orange-500">
-                  My contribution
-                </p>
-                <ul className="mt-3 space-y-3 text-sm leading-7 text-muted-foreground sm:text-base">
-                  {project.highlights.map((highlight) => (
-                    <li key={highlight} className="border-l border-orange-500/45 pl-4">{highlight}</li>
-                  ))}
-                </ul>
-
-                <div className="mt-7 flex flex-wrap gap-x-6 gap-y-3">
-                  {project.demo && <ProjectLink href={project.demo}>Website</ProjectLink>}
-                  {project.demoAPP && <ProjectLink href={project.demoAPP}>Android</ProjectLink>}
-                  {"demoIOS" in project && project.demoIOS && <ProjectLink href={project.demoIOS}>iOS</ProjectLink>}
+              <dl className="mt-7 grid grid-cols-2 gap-x-6 gap-y-4 border-t border-border pt-5 text-sm sm:grid-cols-3">
+                <div>
+                  <dt className="text-muted-foreground">Sector</dt>
+                  <dd className="mt-1 font-medium">{project.sector}</dd>
                 </div>
-              </div>
-            </article>
-          ))}
-        </div>
+                <div>
+                  <dt className="text-muted-foreground">Platforms</dt>
+                  <dd className="mt-1 font-medium">{projectPlatforms(project)}</dd>
+                </div>
+                <div>
+                  <dt className="text-muted-foreground">Built with</dt>
+                  <dd className="mt-1 font-medium">{project.stack[0].items.join(", ")}</dd>
+                </div>
+              </dl>
 
-        <div className="mt-10 flex justify-end">
-          <Link
-            href="https://github.com/sohantalukder"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="editorial-link"
-          >
-            <Github className="h-4 w-4" aria-hidden />
-            More on GitHub
-            <ArrowUpRight className="editorial-arrow h-4 w-4" aria-hidden />
-          </Link>
-        </div>
-      </div>
-    </section>
+              <div className="mt-6 flex flex-wrap gap-x-6">
+                <Link href={projectPath(project)} className="ember-link text-brand">
+                  Read case study<span className="sr-only">: {project.name}</span>
+                  <ArrowUpRight className="ember-arrow h-4 w-4" aria-hidden />
+                </Link>
+                {projectLinks(project).map((link) => (
+                  <ExternalLink key={link.label} href={link.href}>{link.label}</ExternalLink>
+                ))}
+              </div>
+            </div>
+
+            {project.screenshots.length > 0 ? (
+              <Link href={projectPath(project)} tabIndex={-1} aria-hidden className="phone-stack hidden items-start justify-end self-start md:col-span-3 md:flex">
+                {project.screenshots.slice(0, 2).map((src) => (
+                  <div key={src} className="phone-frame w-[8.5rem] lg:w-[10rem]">
+                    <Image src={src} alt="" width={600} height={1299} sizes="160px" className="block h-auto w-full" />
+                  </div>
+                ))}
+              </Link>
+            ) : null}
+          </li>
+        ))}
+      </ol>
+    </Section>
   )
 }
 
-function ProjectLink({ href, children }: { href: string; children: string }) {
+export function ExternalLink({ href, children }: { href: string; children: string }) {
   return (
-    <Link href={href} target="_blank" rel="noopener noreferrer" className="editorial-link text-sm">
+    <a href={href} target="_blank" rel="noopener noreferrer" className="ember-link text-muted-foreground">
       {children}
-      <ArrowUpRight className="editorial-arrow h-4 w-4" aria-hidden />
-    </Link>
+      <ArrowUpRight className="ember-arrow h-4 w-4" aria-hidden />
+    </a>
   )
 }

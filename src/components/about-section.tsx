@@ -1,58 +1,38 @@
-import { ScrollReveal, StaggerContainer, StaggerItem } from "@/components/motion"
+import { Section } from "@/components/section"
 
-const highlights = [
+const facts = [
   { value: "4+", label: "Years shipping software" },
-  { value: "iOS", label: "Native-feel experiences" },
-  { value: "Android", label: "Production mobile apps" },
+  { value: "5", label: "Client products" },
+  { value: "3", label: "Open-source packages" },
 ]
 
 export default function AboutSection() {
   return (
-    <section id="about" aria-labelledby="about-title" className="relative py-20 sm:py-28">
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <ScrollReveal className="mb-10">
-          <p className="section-kicker">About me</p>
-        </ScrollReveal>
-
-        <StaggerContainer className="grid items-start gap-12 lg:grid-cols-[0.85fr_1.15fr] lg:gap-20">
-          <StaggerItem>
-            <h2 id="about-title" className="text-3xl font-medium leading-tight tracking-[-0.04em] sm:text-4xl lg:text-5xl">
-              Engineering products from idea to{" "}
-              <span className="text-gradient">everyday use.</span>
-            </h2>
-          </StaggerItem>
-
-          <StaggerItem>
-            <div className="space-y-5 text-base leading-relaxed text-muted-foreground sm:text-lg">
-              <p>
-                I&apos;m a JavaScript and TypeScript developer based in Bangladesh
-                with 4+ years of experience building mobile and web applications.
-                I focus on React Native and Flutter for iOS and Android, plus React
-                and Next.js for the web.
-              </p>
-              <p>
-                I care about clean architecture, maintainable code, reliable
-                releases, and interfaces that feel considered. I&apos;m always
-                learning, contributing to open source, and looking for better ways
-                to turn complex requirements into simple product experiences.
-              </p>
+    <Section id="about" label="About" title="Engineering products from idea to everyday use.">
+      <div className="grid gap-12 md:grid-cols-9 md:gap-6">
+        <div className="space-y-5 text-lg leading-relaxed md:col-span-6">
+          <p>
+            I&apos;m a JavaScript and TypeScript developer based in Bangladesh
+            with 4+ years of experience building mobile and web applications.
+            I focus on React Native and Flutter for iOS and Android, plus React
+            and Next.js for the web.
+          </p>
+          <p className="text-muted-foreground">
+            I care about clean architecture, maintainable code, reliable
+            releases, and interfaces that feel considered. I&apos;m always
+            learning, contributing to open source, and looking for better ways
+            to turn complex requirements into simple product experiences.
+          </p>
+        </div>
+        <dl className="grid grid-cols-3 gap-6 md:col-span-3 md:grid-cols-1">
+          {facts.map((fact) => (
+            <div key={fact.label} className="flex flex-col border-t border-border pt-3">
+              <dt className="text-sm text-muted-foreground">{fact.label}</dt>
+              <dd className="order-first font-pixel text-5xl text-brand">{fact.value}</dd>
             </div>
-          </StaggerItem>
-        </StaggerContainer>
-
-        <StaggerContainer className="mt-12 grid gap-px border-y border-border bg-border sm:grid-cols-3">
-          {highlights.map((highlight) => (
-            <StaggerItem key={highlight.label}>
-              <div className="h-full bg-background p-6 sm:p-7">
-                <p className="font-mono text-2xl font-semibold text-orange-500">
-                  {highlight.value}
-                </p>
-                <p className="mt-1 text-sm text-muted-foreground">{highlight.label}</p>
-              </div>
-            </StaggerItem>
           ))}
-        </StaggerContainer>
+        </dl>
       </div>
-    </section>
+    </Section>
   )
 }
