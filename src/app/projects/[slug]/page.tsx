@@ -7,7 +7,7 @@ import { ArrowRight } from "lucide-react"
 import { InnerPage } from "@/components/inner-page"
 import { ExternalLink } from "@/components/external-link"
 import { projectLinks, projectPath, projectPlatforms, projects } from "@/lib/projects"
-import { absoluteUrl, siteConfig } from "@/lib/site-config"
+import { absoluteUrl, pageMetadata, siteConfig, snippet } from "@/lib/site-config"
 
 type Params = { params: Promise<{ slug: string }> }
 
@@ -25,16 +25,9 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
   const project = findProject((await params).slug)
   if (!project) return {}
 
-  const url = absoluteUrl(projectPath(project))
-  const ogImage = absoluteUrl(siteConfig.images.openGraph)
-  const title = `${project.name} — ${project.sector} case study`
-  return {
-    title,
-    description: project.summary,
-    alternates: { canonical: url },
-    openGraph: { type: "article", url, title, description: project.summary, images: [ogImage] },
-    twitter: { card: "summary_large_image", title, description: project.summary, images: [ogImage] },
-  }
+  const shortName = project.name.replace(/\s*\(.*\)$/, "")
+  const metadata = pageMetadata(projectPath(project), `${shortName} — ${project.sector} case study`, snippet(project.summary))
+  return { ...metadata, openGraph: { ...metadata.openGraph, type: "article" } }
 }
 
 function Row({ index, label, children }: { index: number; label: string; children: ReactNode }) {

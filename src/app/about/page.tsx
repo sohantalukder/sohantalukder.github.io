@@ -12,7 +12,7 @@ import { pageMetadata } from "@/lib/site-config"
 export const metadata: Metadata = pageMetadata(
   "/about/",
   "About",
-  "Md. Sohan Talukder is a software engineer in Dhaka with 4+ years building React Native and Flutter apps. How he works, where he has worked and the tools he uses."
+  "Md. Sohan Talukder builds React Native and Flutter apps in Dhaka. How he works, four years of experience and the tools he uses."
 )
 
 export default function AboutPage() {
