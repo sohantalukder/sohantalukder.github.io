@@ -10,7 +10,8 @@ const CYCLE_MS = 2600
  * A drawn phone that crossfades through a project's screenshots while the project is on stage.
  *
  * The screen keeps the screenshots' own 600 x 1299 ratio, so they are never cropped. Projects without
- * screenshots get a launch screen with their name instead.
+ * screenshots get a launch screen with their name instead. Only that launch screen gets a drawn island:
+ * screenshots bring their own status bar or frame, and an island would cover their content.
  */
 export function DeviceFrame({ project, className = "" }: { project: Project; className?: string }) {
   const [shot, setShot] = useState(0)
@@ -46,7 +47,7 @@ export function DeviceFrame({ project, className = "" }: { project: Project; cla
             <span className="label-mono text-muted-foreground">{project.sector}</span>
           </div>
         )}
-        <span aria-hidden className="absolute left-1/2 top-2.5 h-6 w-[34%] -translate-x-1/2 rounded-full bg-[#0b0b0b]" />
+        {count === 0 && <span aria-hidden className="absolute left-1/2 top-2.5 h-6 w-[34%] -translate-x-1/2 rounded-full bg-[#0b0b0b]" />}
       </div>
     </div>
   )

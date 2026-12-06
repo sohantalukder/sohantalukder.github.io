@@ -75,7 +75,7 @@ export function ProjectsSection() {
             data-index={index}
             className="group grid scroll-mt-40 gap-6 border-b border-border py-12 sm:grid-cols-[8rem_minmax(0,1fr)] sm:gap-10 lg:block lg:py-16"
           >
-            <DeviceFrame project={project} className="w-32 lg:hidden" />
+            <DeviceFrame project={project} className="mx-auto w-48 self-start sm:mx-0 sm:w-32 lg:hidden" />
             <div className="min-w-0">
               <p className="label-mono flex flex-wrap gap-x-3 gap-y-1 text-muted-foreground">
                 <span className="font-bold text-foreground">{pad(index)}</span>
