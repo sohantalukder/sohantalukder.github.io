@@ -2,7 +2,6 @@ import type { Metadata, Viewport } from "next";
 import { Big_Shoulders, Inter, Space_Mono } from "next/font/google";
 import "./globals.css";
 import { ThemeProvider } from "@/components/theme-provider";
-import { StructuredData } from "@/components/structured-data";
 import { Navigation } from "@/components/navigation";
 import { Cursor } from "@/components/cursor";
 import { PageTransition } from "@/components/page-transition";
@@ -110,7 +109,6 @@ export default function RootLayout({
               "document.documentElement.classList.add('js');setTimeout(function(){var d=document.documentElement;if(!d.classList.contains('reveal-ready'))d.classList.remove('js')},4000)",
           }}
         />
-        <StructuredData />
       </head>
       <body
         className={`${inter.variable} ${display.variable} ${spaceMono.variable} font-sans antialiased`}
