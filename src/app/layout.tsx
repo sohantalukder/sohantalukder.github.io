@@ -1,23 +1,27 @@
 import type { Metadata, Viewport } from "next";
-import { Geist_Mono, Inter_Tight, Silkscreen } from "next/font/google";
+import { Big_Shoulders, Inter, Space_Mono } from "next/font/google";
 import "./globals.css";
 import { ThemeProvider } from "@/components/theme-provider";
 import { StructuredData } from "@/components/structured-data";
+import { Navigation } from "@/components/navigation";
+import { Cursor } from "@/components/cursor";
+import { PageTransition } from "@/components/page-transition";
 import { absoluteUrl, siteConfig } from "@/lib/site-config";
 
-const interTight = Inter_Tight({
-  variable: "--font-inter-tight",
+const inter = Inter({
+  variable: "--font-inter",
   subsets: ["latin"],
 });
 
-const silkscreen = Silkscreen({
-  variable: "--font-silkscreen",
+const display = Big_Shoulders({
+  variable: "--font-big-shoulders",
+  axes: ["opsz"],
+  subsets: ["latin"],
+});
+
+const spaceMono = Space_Mono({
+  variable: "--font-space-mono",
   weight: ["400", "700"],
-  subsets: ["latin"],
-});
-
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
   subsets: ["latin"],
 });
 
@@ -87,8 +91,8 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
   colorScheme: "light dark",
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#d9dadc" },
-    { media: "(prefers-color-scheme: dark)", color: "#0f0f10" },
+    { media: "(prefers-color-scheme: light)", color: "#f2f2f2" },
+    { media: "(prefers-color-scheme: dark)", color: "#000000" },
   ],
 };
 
@@ -109,16 +113,20 @@ export default function RootLayout({
         <StructuredData />
       </head>
       <body
-        className={`${interTight.variable} ${silkscreen.variable} ${geistMono.variable} font-sans antialiased`}
+        className={`${inter.variable} ${display.variable} ${spaceMono.variable} font-sans antialiased`}
         suppressHydrationWarning
       >
         <ThemeProvider
           attribute="class"
-          defaultTheme="system"
+          defaultTheme="dark"
           enableSystem
           disableTransitionOnChange
         >
+          <div aria-hidden className="backdrop" />
+          <Navigation />
           {children}
+          <Cursor />
+          <PageTransition />
         </ThemeProvider>
       </body>
     </html>

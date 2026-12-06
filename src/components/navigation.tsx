@@ -2,148 +2,182 @@
 
 import { useEffect, useRef, useState } from "react"
 import Link from "next/link"
+import { usePathname } from "next/navigation"
+import { Download, Github, Linkedin, Mail } from "lucide-react"
 import { ThemeToggle } from "@/components/theme-toggle"
-import { Download, Globe } from "lucide-react"
-import { AnimatePresence, motion, useReducedMotion } from "framer-motion"
-import { easeSmooth, Magnetic } from "@/components/motion"
+import { LocalTime } from "@/components/local-time"
+import { CurrentYear } from "@/components/current-year"
+import { MediumIcon } from "@/components/medium-icon"
 import { siteConfig } from "@/lib/site-config"
 
-const navItems = [
-  { name: "Work", href: "/#projects" },
-  { name: "Process", href: "/#process" },
-  { name: "Open Source", href: "/#open-source" },
-  { name: "About", href: "/#about" },
-  { name: "Writing", href: "/#blog" },
-  { name: "Contact", href: "/#contact" },
+const pages = [
+  { name: "Home", href: "/" },
+  { name: "Projects", href: "/projects/" },
+  { name: "About", href: "/about/" },
+  { name: "Writing", href: "/writing/" },
+  { name: "Contact", href: "/contact/" },
 ]
 
-const linkClass = "transition-colors duration-200 hover:text-brand focus-visible:text-brand"
+const socials = [
+  { label: "GitHub", href: siteConfig.social.github, icon: Github },
+  { label: "LinkedIn", href: siteConfig.social.linkedin, icon: Linkedin },
+  { label: "Medium", href: siteConfig.social.medium, icon: MediumIcon },
+  { label: "Email", href: `mailto:${siteConfig.email}`, icon: Mail },
+]
 
+/** Index into `pages` for a path; case-study pages count as Projects, unknown paths as Home. */
+function pageIndex(pathname: string) {
+  const path = pathname.replace(/\/$/, "")
+  const index = pages.findIndex(({ href }) => {
+    const base = href.replace(/\/$/, "")
+    return base !== "" && (path === base || path.startsWith(`${base}/`))
+  })
+  return index === -1 ? 0 : index
+}
+
+const pad = (index: number) => String(index + 1)
+
+/**
+ * The fixed site frame: logo top-left, contact and local time in a corner, and the menu pill.
+ *
+ * On the home page the pill sits top-right and opens downward, leaving the left half to the hero panel;
+ * elsewhere it sits bottom-right and opens upward. While open, everything else is inert.
+ */
 export function Navigation() {
+  const pathname = usePathname()
   const [isOpen, setIsOpen] = useState(false)
-  const [scrolled, setScrolled] = useState(false)
-  const reduceMotion = useReducedMotion()
-  const navRef = useRef<HTMLElement>(null)
-  const menuRef = useRef<HTMLDivElement>(null)
+  const islandRef = useRef<HTMLElement>(null)
   const toggleRef = useRef<HTMLButtonElement>(null)
+  const isHome = pathname === "/"
+  const current = pageIndex(pathname)
+
+  useEffect(() => setIsOpen(false), [pathname])
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 24)
-    onScroll()
-    window.addEventListener("scroll", onScroll, { passive: true })
-    return () => window.removeEventListener("scroll", onScroll)
-  }, [])
-
-  useEffect(() => {
-    if (!isOpen) return
-    menuRef.current?.querySelector("a")?.focus()
-    document.documentElement.style.overflow = "hidden"
-    const background = [...document.querySelectorAll<HTMLElement>("body main, body footer")]
+    const island = islandRef.current
+    if (!isOpen || !island) return
+    island.querySelector<HTMLElement>("#site-menu a")?.focus()
+    const background = [...document.body.children].filter((node): node is HTMLElement => node instanceof HTMLElement && !node.contains(island))
     background.forEach((node) => (node.inert = true))
+    document.documentElement.style.overflow = "hidden"
     const toggle = toggleRef.current
 
-    const close = (event: KeyboardEvent) => {
+    const onKey = (event: KeyboardEvent) => {
       if (event.key === "Escape") setIsOpen(false)
     }
-    document.addEventListener("keydown", close)
+    const onPointer = (event: PointerEvent) => {
+      if (!island.contains(event.target as Node)) setIsOpen(false)
+    }
+    document.addEventListener("keydown", onKey)
+    document.addEventListener("pointerdown", onPointer)
     return () => {
-      document.documentElement.style.overflow = ""
       background.forEach((node) => (node.inert = false))
-      document.removeEventListener("keydown", close)
+      document.documentElement.style.overflow = ""
+      document.removeEventListener("keydown", onKey)
+      document.removeEventListener("pointerdown", onPointer)
       toggle?.focus({ preventScroll: true })
     }
   }, [isOpen])
 
   return (
     <>
-    <motion.nav
-      ref={navRef}
-      aria-label="Main"
-      className={`fixed top-0 z-50 w-full transition-[background-color,backdrop-filter] duration-300 ${scrolled && !isOpen ? "bg-background/70 backdrop-blur-xl" : ""}`}
-      initial={reduceMotion ? false : { y: -16, opacity: 0 }}
-      animate={{ y: 0, opacity: 1 }}
-      transition={{ duration: 0.6, delay: 0.2, ease: easeSmooth }}
-    >
-      <div className="relative z-10 mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:h-20 sm:px-6 lg:px-8">
-        <Link href="/#home" className={`flex min-h-11 items-center text-base font-semibold tracking-tight ${linkClass}`}>
-          sohan.dev
-        </Link>
+      {isHome ? null : (
+        <div aria-hidden className="pointer-events-none fixed inset-x-0 bottom-0 z-20 h-28 bg-gradient-to-t from-background via-background/85 to-transparent lg:h-40" />
+      )}
+      {isHome ? null : (
+        <div aria-hidden className="pointer-events-none fixed inset-x-0 top-0 z-20 hidden h-40 bg-gradient-to-b from-background via-background/85 to-transparent lg:block" />
+      )}
 
-        <div className="flex items-center gap-2 sm:gap-5">
-          <Magnetic>
-            <Link href="/#contact" className={`hidden min-h-11 items-center gap-2 text-sm font-semibold sm:flex ${linkClass}`}>
-              <Globe className="h-4 w-4" aria-hidden />
-              Let&apos;s talk
-            </Link>
-          </Magnetic>
-          <button
-            ref={toggleRef}
-            type="button"
-            onClick={() => setIsOpen(!isOpen)}
-            aria-expanded={isOpen}
-            aria-controls="site-menu"
-            aria-label={isOpen ? "Close menu" : "Open menu"}
-            className="group relative flex size-11 flex-col items-center justify-center gap-1.5"
-          >
-            <span className={`h-0.5 w-6 bg-current transition-transform duration-300 ${isOpen ? "translate-y-1 rotate-45" : ""}`} />
-            <span className={`h-0.5 w-6 bg-current transition-transform duration-300 ${isOpen ? "-translate-y-1 -rotate-45" : "group-hover:translate-x-1"}`} />
-          </button>
-        </div>
-      </div>
+      <Link href="/" className="fixed left-5 top-5 z-40 flex min-h-11 items-center font-mono text-lg font-bold tracking-tight sm:left-10 sm:top-6">
+        sohan.dev
+      </Link>
 
-    </motion.nav>
-      <AnimatePresence>
-        {isOpen && (
-          <motion.div
-            ref={menuRef}
-            id="site-menu"
-            className="fixed inset-0 z-40 overflow-y-auto bg-background"
-            initial={reduceMotion ? false : { clipPath: "inset(0 0 100% 0)" }}
-            animate={{ clipPath: "inset(0 0 0% 0)" }}
-            exit={reduceMotion ? undefined : { clipPath: "inset(0 0 100% 0)" }}
-            transition={{ duration: 0.55, ease: easeSmooth }}
-          >
-            <div aria-hidden className="ember-glow pointer-events-none absolute -inset-x-[10%] -bottom-[20%] h-[60%] opacity-70" />
-            <div className="relative mx-auto flex min-h-full max-w-7xl flex-col justify-between gap-12 px-4 pb-10 pt-28 sm:px-6 lg:px-8">
-              <motion.ol
-                className="space-y-1"
-                initial="hidden"
-                animate="shown"
-                variants={{ shown: { transition: { staggerChildren: 0.06, delayChildren: 0.15 } } }}
-              >
-                {navItems.map((item, index) => (
-                  <motion.li
-                    key={item.name}
-                    variants={reduceMotion ? undefined : { hidden: { opacity: 0, y: 30 }, shown: { opacity: 1, y: 0, transition: { duration: 0.6, ease: easeSmooth } } }}
-                  >
-                    <Link
-                      href={item.href}
-                      onClick={() => setIsOpen(false)}
-                      className={`group flex items-baseline gap-4 py-1 ${linkClass}`}
-                    >
-                      <span className="font-pixel text-sm text-brand">{String(index + 1).padStart(2, "0")}</span>
-                      <span className="text-[clamp(2.5rem,7vw,5.5rem)] font-medium italic leading-[1.05] tracking-[-0.04em] transition-transform duration-300 group-hover:translate-x-3">
-                        {item.name}
-                      </span>
-                    </Link>
-                  </motion.li>
-                ))}
-              </motion.ol>
-
-              <div className="flex flex-wrap items-center justify-between gap-4 border-t border-border pt-6 text-sm">
-                <a href={`mailto:${siteConfig.email}`} className={`min-h-11 content-center font-medium ${linkClass}`}>{siteConfig.email}</a>
-                <div className="flex items-center gap-4">
-                  <a href="/sohan-talukder-cv.pdf" download="Sohan_Talukder_CV.pdf" className={`flex min-h-11 items-center gap-2 font-medium ${linkClass}`}>
-                    <Download className="h-4 w-4" aria-hidden />
-                    Download CV
-                  </a>
-                  <ThemeToggle />
-                </div>
-              </div>
-            </div>
-          </motion.div>
+      <footer className={`fixed z-40 hidden space-y-5 font-mono text-[0.95rem] leading-relaxed lg:block ${isHome ? "bottom-8 right-10 text-right" : "bottom-8 left-10"}`}>
+        <p>
+          <span className="block text-muted-foreground">Say hello</span>
+          <a href={`mailto:${siteConfig.email}`} className="transition-colors hover:text-muted-foreground">{siteConfig.email}</a>
+        </p>
+        {isHome ? null : (
+          <p>
+            <span className="block text-muted-foreground">Local time</span>
+            <LocalTime />
+          </p>
         )}
-      </AnimatePresence>
+      </footer>
+
+      <nav
+        ref={islandRef}
+        aria-label="Site"
+        className={`fixed inset-x-4 z-50 flex overflow-hidden rounded-xl border border-border bg-card/85 backdrop-blur-xl sm:inset-x-auto sm:right-10 sm:w-[20rem] ${
+          isHome ? "bottom-4 flex-col-reverse sm:bottom-auto sm:top-6 sm:flex-col" : "bottom-4 flex-col-reverse sm:bottom-8"
+        }`}
+      >
+        <button
+          ref={toggleRef}
+          type="button"
+          onClick={() => setIsOpen(!isOpen)}
+          aria-expanded={isOpen}
+          aria-controls="site-menu"
+          className={`flex h-14 w-full shrink-0 items-center gap-4 pl-5 pr-2 text-left ${isOpen ? (isHome ? "border-t border-border sm:border-b sm:border-t-0" : "border-t border-border") : ""}`}
+        >
+          <span className="font-mono text-xs text-faint" suppressHydrationWarning>[{pad(current)}]</span>
+          <span className="font-mono text-base font-bold uppercase tracking-[0.12em]" suppressHydrationWarning>{pages[current].name}</span>
+          <span className="sr-only">menu</span>
+          <span aria-hidden className="ml-auto grid size-10 place-items-center rounded-md bg-foreground text-background">
+            <span className={`grid grid-cols-2 gap-[3px] transition-transform duration-300 ${isOpen ? "rotate-45" : ""}`}>
+              <span className="size-[5px] rounded-full bg-current" />
+              <span className="size-[5px] rounded-full bg-current" />
+              <span className="size-[5px] rounded-full bg-current" />
+              <span className="size-[5px] rounded-full bg-current" />
+            </span>
+          </span>
+        </button>
+
+        <div id="site-menu" hidden={!isOpen} className="animate-in fade-in duration-300">
+          <div className="max-h-[70svh] overflow-y-auto px-5 pb-2 pt-5">
+            <p className="font-mono text-lg font-bold">Menu</p>
+            <p className="label-mono mt-1 text-muted-foreground">Navigation</p>
+            <ul className="mt-5 space-y-1.5 border-t border-border pt-5">
+              {pages.map((page, index) => (
+                <li key={page.href}>
+                  <Link
+                    href={page.href}
+                    aria-current={index === current ? "page" : undefined}
+                    onClick={() => setIsOpen(false)}
+                    className="group flex min-h-14 items-center gap-4 rounded-md border border-border bg-background/40 px-4 transition-colors hover:bg-accent aria-[current=page]:bg-accent"
+                  >
+                    <span className="font-mono text-xs text-faint">[{pad(index)}]</span>
+                    <span className="font-mono text-base font-bold uppercase tracking-[0.12em]">{page.name}</span>
+                    <span aria-hidden className="ml-auto size-1.5 rounded-full bg-faint transition-colors group-hover:bg-foreground" />
+                  </Link>
+                </li>
+              ))}
+            </ul>
+            <div className="mt-4 grid grid-cols-4 gap-1.5 border-t border-border pt-4">
+              {socials.map(({ label, href, icon: Icon }) => (
+                <a
+                  key={label}
+                  href={href}
+                  target={href.startsWith("http") ? "_blank" : undefined}
+                  rel={href.startsWith("http") ? "noopener noreferrer" : undefined}
+                  aria-label={label}
+                  className="flex h-11 items-center justify-center rounded-md border border-border transition-colors hover:bg-accent"
+                >
+                  <Icon className="h-4 w-4" aria-hidden />
+                </a>
+              ))}
+            </div>
+            <div className="mt-3 flex items-center justify-between">
+              <a href="/sohan-talukder-cv.pdf" download="Sohan_Talukder_CV.pdf" className="link-mono">
+                <Download className="h-3.5 w-3.5" aria-hidden />
+                Download CV
+              </a>
+              <ThemeToggle />
+            </div>
+            <p className="label-mono pb-2 text-faint">© <CurrentYear /> {siteConfig.primaryName}</p>
+          </div>
+        </div>
+      </nav>
     </>
   )
 }
