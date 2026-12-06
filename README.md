@@ -1,13 +1,13 @@
 # Md. Sohan Talukder - Personal Portfolio
 
-A modern, responsive personal portfolio built with Next.js, TypeScript, Tailwind CSS, and shadcn/ui components.
+A black-and-white, multi-page portfolio built with Next.js, TypeScript and Tailwind CSS, exported as a static site. Before changing anything visual, read [Design system](#-design-system) below.
 
 🌐 **Live Demo**: [https://sohantalukder.github.io/](https://sohantalukder.github.io/)
 
 ## ✨ Features
 
-- **Modern Design**: Clean, professional, and eye-catching UI
-- **Dark/Light Mode**: Toggle between themes with smooth transitions
+- **Particle portrait hero**: Canvas 2D dots that scatter from the cursor and settle back
+- **Dark/Light Mode**: Dark by default, light is the same palette inverted
 - **Responsive**: Optimized for all device sizes
 - **Blog Integration**: Displays latest articles from Medium
 - **Contact Form**: Working contact form for inquiries
@@ -20,20 +20,20 @@ A modern, responsive personal portfolio built with Next.js, TypeScript, Tailwind
 - **Framework**: Next.js 15 with App Router
 - **Language**: TypeScript
 - **Styling**: Tailwind CSS
-- **UI Components**: shadcn/ui
+- **Fonts**: Big Shoulders (display), Space Mono (labels), Inter (body) via `next/font`
+- **Motion**: CSS keyframes, plus framer-motion for the contact status banner
 - **Icons**: Lucide React
 - **Theme**: next-themes for dark/light mode
 - **Deployment**: GitHub Pages with GitHub Actions
 
-## 📝 Sections
+## 📝 Pages
 
-1. **Hero** - Introduction with call-to-action
-2. **About** - Personal story and skills showcase
-3. **Experience** - Work history and education
-4. **Projects** - Featured projects with live demos
-5. **Open Source Contribution** - Published React Native packages, stories, and documentation
-6. **Blog** - Latest articles from Medium
-7. **Contact** - Contact form and social links
+1. **Home** (`/`) - Particle portrait hero, glass panel, engineer stats card
+2. **Projects** (`/projects/`) - Project index with a phone that plays each app's screens, open-source packages, side projects
+3. **Case studies** (`/projects/<slug>/`) - One page per project from `src/lib/projects.ts`
+4. **About** (`/about/`) - Introduction, how I work, experience, toolkit
+5. **Writing** (`/writing/`) - Latest Medium articles, fetched at build time
+6. **Contact** (`/contact/`) - EmailJS contact form and direct details
 
 ## 🚀 Getting Started
 
@@ -69,11 +69,12 @@ portfolio/
 ├── src/
 │   ├── app/                 # Next.js app directory
 │   ├── components/          # React components
-│   │   ├── ui/             # shadcn/ui components
-│   │   ├── navigation.tsx   # Navigation component
-│   │   ├── hero-section.tsx # Hero section
-│   │   └── ...             # Other sections
-│   └── lib/                # Utilities
+│   │   ├── navigation.tsx   # Fixed frame: logo, corner contact, menu pill
+│   │   ├── inner-page.tsx   # Breadcrumb + pinned giant title for inner pages
+│   │   ├── hero-section.tsx # Home hero
+│   │   ├── particle-portrait.tsx # Canvas dot portrait
+│   │   └── ...             # Sections, device frame, transitions
+│   └── lib/                # Site config and project data
 ├── public/                 # Static assets
 ├── .github/
 │   └── workflows/
@@ -89,25 +90,96 @@ Update the following files with your information:
 - `src/lib/site-config.ts` - Canonical URL, primary name, title, description, social profiles, and shared images
 - `src/components/about-section.tsx` - About text and skills
 - `src/components/experience-section.tsx` - Work experience and education
-- `src/components/projects-section.tsx` - Featured projects
+- `src/lib/projects.ts` - Projects, case studies and side projects (add new slugs to `scripts/check-seo.mjs` too)
 - `src/components/contact-section.tsx` - Contact information
 
 ### Styling
-- Global styles: `src/app/globals.css`
-- Theme configuration: `tailwind.config.js`
-- shadcn/ui components: `src/components/ui/`
+- Tokens, type scale and component classes: `src/app/globals.css` (Tailwind v4, no config file)
+- The rules for using them: [Design system](#-design-system)
 
 ### Blog Integration
-The blog section currently uses mock data. To integrate with Medium:
-1. Set up Medium RSS feed parsing
-2. Update `src/components/blog-section.tsx`
-3. Consider using a service like RSS2JSON for CORS handling
+`src/lib/medium-rss.ts` reads the Medium RSS feed at build time. If the fetch fails, the Writing page links to Medium instead.
 
 ## 📱 Adding Images
 
-Place your images in the `public/` directory:
-- `profile.jpg` - Your profile picture
-- `project1.jpg`, `project2.jpg`, etc. - Project screenshots
+- Portrait: `public/sohan-editorial.webp`, a cut-out with transparent background. `scripts/build-portrait.mjs` rebuilds it from `assets/source/`.
+- Project screenshots: `public/projects/<slug>/<n>.webp`, plain app screens at 600 x 1299 with no device frame and no letterboxing. The site draws the phone around them.
+
+## 🎨 Design system
+
+Read this before changing anything visual. It applies to people and to AI coding tools. `PRODUCT.md` holds who the site is for; this section holds how it looks. When a change would break a rule here, ask the owner first.
+
+### Look
+
+Monochrome only: black, white and greys, with no accent colour. Dark mode is the default and light mode is the same palette inverted. The fixed backdrop is a fine dot grid with a hairline cross through the centre of the screen and a few drifting dust specks.
+
+The look started from the Axevia portfolio theme and has been reworked since. Keep it, but never copy that theme's code, images or text.
+
+### Tokens
+
+All colours come from CSS variables in `src/app/globals.css`, exposed to Tailwind as `bg-background`, `text-foreground`, `text-muted-foreground`, `text-faint`, `bg-card`, `bg-accent`, `border-border` and `text-destructive`. Do not hard-code colours in components. The two exceptions are the phone frame in `device-frame.tsx` and the always-black surfaces it uses.
+
+Text in `text-faint` and `text-muted-foreground` passes WCAG AA (4.5:1) on both backgrounds. Check contrast again if you change either value.
+
+### Type
+
+| Role | Face | Where |
+|---|---|---|
+| Display | Big Shoulders, weight 700, uppercase. Loaded with the `opsz` axis so large sizes use the narrow Display cut | Classes `display-xl` (page titles), `display-lg` (section headings), `display-md` (project names), `display-sm` (card titles) |
+| Labels and data | Space Mono, small caps-style tracking | Class `label-mono`, nav, meta lines, form labels |
+| Body | Inter, weight 300 | Class `lead` for paragraphs |
+
+Use the display classes instead of raw font sizes, and keep display text at 6rem or below.
+
+### Components
+
+Component classes live in `@layer components` in `globals.css`, so a Tailwind utility on the same element can override them. Reuse them before writing new styles:
+
+- `pill`: rounded mono tag for tech stacks and categories
+- `btn-frame`: framed mono button for primary actions
+- `link-mono` with a `link-arrow` icon: mono text links
+- `glass`: the hero panel; it blurs the portrait behind it on purpose
+- `dot-card`: grid cell whose hover fills with a dot pattern
+- `corner-frame`: corner brackets for square boxes only, never for rounded screenshots
+- `leader`: dotted line between a label and its value
+- `contact-input`: underline form field
+
+`Section` (`src/components/section.tsx`) opens every content section: a full-width rule, a `display-lg` heading and an optional `lead` intro. Do not put small labels, eyebrows or numbers above headings. Numbers are fine only where order means something, such as the project index or the "How I work" steps.
+
+`InnerPage` (`src/components/inner-page.tsx`) wraps every page except Home. It renders the breadcrumb and the page's only `h1`, pinned top-right on large screens.
+
+### Frame
+
+`navigation.tsx` renders the fixed frame on every page: `sohan.dev` top-left, a "Say hello" email block in a corner, and the menu pill. On Home the pill sits top-right and the email bottom-right. On other pages the pill sits bottom-right, and the email and Dhaka local time sit bottom-left. Soft fades behind the frame keep scrolled text readable. The menu keeps its accessibility behaviour: a `nav` landmark, focus moved into the menu, everything else inert while it is open, and Escape or an outside click to close.
+
+### Home hero
+
+The owner approved this layout and rejected replacements, so change it only when asked:
+
+- A whole particle portrait (`particle-portrait.tsx`), never cropped or split into unrelated pieces.
+- A left glass panel with "MOBILE" in outline over "ENGINEER" in solid, the `[ React Native · Flutter · Open source ]` tagline, the intro and a scrolling ticker.
+- A right "Engineer stats" card with corner brackets.
+
+Things that were tried on the hero and rejected: a phone-morph toggle, an iOS-settings style info list, a "Now shipping" notification card, and a top status bar.
+
+The portrait maps dot size to brightness on dark backgrounds and to darkness on light ones, so it reads like a print in both themes. Keep that mapping if you touch the sampler.
+
+### Screens and imagery
+
+Project screenshots show inside `DeviceFrame`, a drawn phone whose screen keeps the 600 x 1299 ratio, so nothing gets cropped. New screenshots must match that size and have no bars or baked-in device frame.
+
+### Motion
+
+- Entrances are CSS (`rise` with a `--d` delay, `fade-in-slow`). They play without JavaScript.
+- Page changes use the app-launch transition in `page-transition.tsx`: a panel grows out of the clicked link, then the new page fades in.
+- The cursor ring (`cursor.tsx`) is decorative and only shows for a mouse.
+- Everything respects `prefers-reduced-motion`. The portrait draws one still frame, and the ticker, dust and transitions stop.
+
+### Checks before you finish
+
+1. `npm run verify` passes (lint, types, build, `scripts/check-seo.mjs`).
+2. Every page has exactly one `h1`.
+3. Screenshot the change in dark, light and at phone width (390px) before calling it done.
 
 ## 🚀 Deployment
 
