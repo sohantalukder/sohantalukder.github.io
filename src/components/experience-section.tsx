@@ -50,19 +50,23 @@ const experiences: Experience[] = [
 
 export default function ExperienceSection() {
   return (
-    <Section id="experience" label="Experience" title="Four years of shipping.">
-      <ol className="border-b border-border">
+    <Section id="experience" title="Four years of shipping">
+      <ol className="border-t border-border">
         {experiences.map((experience) => (
-          <li key={`${experience.company}-${experience.duration}`} className="grid gap-4 border-t border-border py-8 md:grid-cols-9 md:gap-6">
-            <p className="text-sm font-medium tabular-nums text-muted-foreground md:col-span-2">{experience.duration}</p>
-            <div className="md:col-span-7">
-              <h3 className="text-2xl font-medium italic tracking-[-0.03em] sm:text-3xl">
+          <li key={`${experience.company}-${experience.duration}`} className="grid gap-4 border-b border-border py-8 md:grid-cols-12 md:gap-8">
+            <p className="label-mono text-faint md:col-span-3 md:pt-2">{experience.duration}</p>
+            <div className="md:col-span-9">
+              <h3 className="display-sm text-[1.6rem]">
                 {experience.position}
                 <span className="text-muted-foreground"> · {experience.company}</span>
               </h3>
-              <p className="mt-1 text-sm text-muted-foreground">{experience.location}</p>
-              <p className="mt-4 max-w-[62ch] leading-relaxed text-foreground/85">{experience.description}</p>
-              <p className="mt-4 text-sm font-medium">{experience.tech.join(" · ")}</p>
+              <p className="label-mono mt-2 text-faint">{experience.location}</p>
+              <p className="lead mt-4 max-w-[64ch]">{experience.description}</p>
+              <ul className="mt-5 flex flex-wrap gap-2">
+                {experience.tech.map((item) => (
+                  <li key={item} className="pill">{item}</li>
+                ))}
+              </ul>
             </div>
           </li>
         ))}

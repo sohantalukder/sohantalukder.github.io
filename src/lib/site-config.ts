@@ -1,3 +1,5 @@
+import type { Metadata } from "next"
+
 export const siteConfig = {
   url: "https://sohantalukder.github.io/",
   name: "Sohan Talukder Portfolio",
@@ -23,4 +25,18 @@ export const siteConfig = {
 
 export function absoluteUrl(path: string): string {
   return new URL(path, siteConfig.url).toString()
+}
+
+/** Metadata for an inner page: its own title, description, canonical URL and social card. */
+export function pageMetadata(path: string, title: string, description: string): Metadata {
+  const url = absoluteUrl(path)
+  const socialTitle = `${title} | ${siteConfig.primaryName}`
+  const images = [{ url: absoluteUrl(siteConfig.images.openGraph), width: 1200, height: 630, alt: `${siteConfig.primaryName}, Software Engineer and Mobile Developer` }]
+  return {
+    title,
+    description,
+    alternates: { canonical: url },
+    openGraph: { type: "website", url, title: socialTitle, description, images, siteName: siteConfig.name, locale: siteConfig.locale },
+    twitter: { card: "summary_large_image", title: socialTitle, description, images, site: siteConfig.social.twitterHandle, creator: siteConfig.social.twitterHandle },
+  }
 }

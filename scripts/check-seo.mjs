@@ -68,23 +68,24 @@ const h1Text = decodeHtml(
 )
 assert.ok(h1Text.startsWith("Md. Sohan Talukder"), "H1 must begin with the primary name")
 
-assert.ok(html.includes('id="open-source"'), "Missing Open Source Contribution section")
+const projectsIndexHtml = readFileSync(requiredFile("projects/index.html"), "utf8")
+assert.ok(projectsIndexHtml.includes('id="open-source"'), "Missing Open Source Contribution section")
 for (const packageName of [
   "@sohantalukder/react-native-boilerplate",
   "@sohantalukder/rn-kit",
   "rn-phone-input-field",
 ]) {
-  assert.ok(html.includes(packageName), `Missing open-source package: ${packageName}`)
+  assert.ok(projectsIndexHtml.includes(packageName), `Missing open-source package: ${packageName}`)
 }
 for (const packageUrl of [
   "https://www.npmjs.com/package/@sohantalukder/react-native-boilerplate",
   "https://www.npmjs.com/package/@sohantalukder/rn-kit",
   "https://www.npmjs.com/package/rn-phone-input-field",
 ]) {
-  assert.ok(html.includes(packageUrl), `Missing public npm link: ${packageUrl}`)
+  assert.ok(projectsIndexHtml.includes(packageUrl), `Missing public npm link: ${packageUrl}`)
 }
 assert.equal(
-  html.match(/aria-label="Copy install command"/g)?.length,
+  projectsIndexHtml.match(/aria-label="Copy install command"/g)?.length,
   3,
   "Each install command must have a copy button",
 )
@@ -112,7 +113,16 @@ for (const slug of ["creolytix", "prime-now", "salespype", "ftpo", "learnyx"]) {
   assert.ok(projectHtml.includes(`<link rel="canonical" href="${pageUrl}"`), `Wrong canonical on ${slug}`)
   assert.equal(projectHtml.match(/<h1[\s>]/g)?.length, 1, `${slug} must contain exactly one h1`)
   assert.ok(projectHtml.includes(`"author":{"@id":"${canonicalUrl}#person"}`), `${slug} is missing project schema`)
-  assert.ok(html.includes(`href="/projects/${slug}/"`), `Homepage does not link to ${slug}`)
+  assert.ok(projectsIndexHtml.includes(`href="/projects/${slug}/"`), `Projects page does not link to ${slug}`)
+}
+
+for (const page of ["projects", "about", "writing", "contact"]) {
+  const pageUrl = `${canonicalUrl}${page}/`
+  const pageHtml = readFileSync(requiredFile(`${page}/index.html`), "utf8")
+  assert.ok(sitemap.includes(`<loc>${pageUrl}</loc>`), `Sitemap is missing ${pageUrl}`)
+  assert.ok(pageHtml.includes(`<link rel="canonical" href="${pageUrl}"`), `Wrong canonical on /${page}/`)
+  assert.equal(pageHtml.match(/<h1[\s>]/g)?.length, 1, `/${page}/ must contain exactly one h1`)
+  assert.ok(html.includes(`href="/${page}/"`), `Homepage does not link to /${page}/`)
 }
 
 const robots = readFileSync(requiredFile("robots.txt"), "utf8")

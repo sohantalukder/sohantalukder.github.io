@@ -1,83 +1,121 @@
-import Image from "next/image"
+"use client"
+
 import Link from "next/link"
-import { ArrowUpRight } from "lucide-react"
-import { Section } from "@/components/section"
-import { projectLinks, projectPath, projectPlatforms, projects } from "@/lib/projects"
+import { ArrowRight } from "lucide-react"
+import { useEffect, useRef, useState } from "react"
+import { DeviceFrame } from "@/components/device-frame"
+import { projectPath, projectPlatforms, projects } from "@/lib/projects"
 
+const pad = (index: number) => String(index + 1).padStart(2, "0")
+
+/**
+ * Project index: a numbered rail, the project rows, and a phone that plays the active project's screens.
+ * The active row is the visible one whose centre sits closest to the middle of the viewport.
+ */
 export function ProjectsSection() {
+  const [active, setActive] = useState(0)
+  const rows = useRef<(HTMLLIElement | null)[]>([])
+
+  useEffect(() => {
+    const visible = new Set<HTMLElement>()
+    const pick = () => {
+      let best = -1
+      let bestDistance = Infinity
+      visible.forEach((row) => {
+        const rect = row.getBoundingClientRect()
+        const distance = Math.abs(rect.top + rect.height / 2 - innerHeight / 2)
+        if (distance < bestDistance) {
+          bestDistance = distance
+          best = Number(row.dataset.index)
+        }
+      })
+      if (best !== -1) setActive(best)
+    }
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => (entry.isIntersecting ? visible.add(entry.target as HTMLElement) : visible.delete(entry.target as HTMLElement)))
+        pick()
+      },
+      { rootMargin: "-30% 0px -30% 0px" }
+    )
+    rows.current.forEach((row) => row && observer.observe(row))
+    return () => observer.disconnect()
+  }, [])
+
   return (
-    <Section
-      id="projects"
-      label="Selected work"
-      title="Products built for real-world use."
-      intro="Mobile products across fintech, risk intelligence, CRM, education, and commerce. Each one has a short case study."
-    >
-      <ol className="border-b border-border">
+    <div className="grid gap-10 lg:grid-cols-[6rem_minmax(0,1fr)_14rem] lg:gap-14">
+      <nav aria-label="Project index" className="hidden lg:block">
+        <div className="sticky top-[38vh]">
+          <p className="label-mono text-muted-foreground">Index</p>
+          <ol className="mt-6 space-y-1 border-l border-border">
+            {projects.map((project, index) => (
+              <li key={project.slug}>
+                <a
+                  href={`#${project.slug}`}
+                  aria-current={index === active ? "true" : undefined}
+                  className="-ml-px flex min-h-7 items-center border-l border-transparent pl-4 font-mono text-[0.7rem] text-muted-foreground transition-colors hover:text-foreground aria-[current=true]:border-foreground aria-[current=true]:font-bold aria-[current=true]:text-foreground"
+                >
+                  {pad(index)}
+                  <span className="sr-only">: {project.name}</span>
+                </a>
+              </li>
+            ))}
+          </ol>
+        </div>
+      </nav>
+
+      <ol className="border-t border-border">
         {projects.map((project, index) => (
-          <li key={project.slug} className="group grid gap-8 border-t border-border py-10 md:grid-cols-9 md:gap-6 md:py-14">
-            <span className="font-pixel text-base text-brand md:col-span-1">
-              {String(index + 1).padStart(2, "0")}
-            </span>
-
-            <div className="md:col-span-5">
-              <h3 className="text-3xl font-medium italic tracking-[-0.04em] sm:text-5xl">
-                <Link href={projectPath(project)} className="transition-colors duration-200 hover:text-brand">
-                  {project.name}
-                </Link>
-              </h3>
-              <p className="mt-4 max-w-[58ch] leading-relaxed text-foreground/80">{project.summary}</p>
-              <p className="mt-5 max-w-[58ch] text-sm leading-relaxed">
-                <span className="font-semibold text-brand">Result </span>
-                {project.caseStudy.result}
+          <li
+            key={project.slug}
+            id={project.slug}
+            ref={(node) => {
+              rows.current[index] = node
+            }}
+            data-index={index}
+            className="group grid scroll-mt-40 gap-6 border-b border-border py-12 sm:grid-cols-[8rem_minmax(0,1fr)] sm:gap-10 lg:block lg:py-16"
+          >
+            <DeviceFrame project={project} className="w-32 lg:hidden" />
+            <div className="min-w-0">
+              <p className="label-mono flex flex-wrap gap-x-3 gap-y-1 text-muted-foreground">
+                <span className="font-bold text-foreground">{pad(index)}</span>
+                <span>{project.sector}</span>
+                <span aria-hidden>·</span>
+                <span>{projectPlatforms(project)}</span>
               </p>
-
-              <dl className="mt-7 grid grid-cols-2 gap-x-6 gap-y-4 border-t border-border pt-5 text-sm sm:grid-cols-3">
-                <div>
-                  <dt className="text-muted-foreground">Sector</dt>
-                  <dd className="mt-1 font-medium">{project.sector}</dd>
-                </div>
-                <div>
-                  <dt className="text-muted-foreground">Platforms</dt>
-                  <dd className="mt-1 font-medium">{projectPlatforms(project)}</dd>
-                </div>
-                <div>
-                  <dt className="text-muted-foreground">Built with</dt>
-                  <dd className="mt-1 font-medium">{project.stack[0].items.join(", ")}</dd>
-                </div>
-              </dl>
-
-              <div className="mt-6 flex flex-wrap gap-x-6">
-                <Link href={projectPath(project)} className="ember-link text-brand">
-                  Read case study<span className="sr-only">: {project.name}</span>
-                  <ArrowUpRight className="ember-arrow h-4 w-4" aria-hidden />
+              <h2 className={`display-md mt-3 transition-colors duration-300 ${index === active ? "lg:text-foreground" : "lg:text-muted-foreground"}`}>
+                <Link href={projectPath(project)} data-cursor="Open case" className="hover:text-foreground">{project.name}</Link>
+              </h2>
+              <p className="lead mt-3 max-w-[60ch]">{project.summary}</p>
+              <p className="mt-4 max-w-[60ch] text-[0.95rem] leading-relaxed">
+                <span className="font-medium">Result: </span>
+                <span className="text-muted-foreground">{project.caseStudy.result}</span>
+              </p>
+              <div className="mt-6 flex flex-wrap items-center justify-between gap-4">
+                <ul className="flex flex-wrap gap-2">
+                  {project.stack[0].items.slice(0, 3).map((item) => (
+                    <li key={item} className="pill">{item}</li>
+                  ))}
+                </ul>
+                <Link href={projectPath(project)} className="link-mono">
+                  View case<span className="sr-only">: {project.name}</span>
+                  <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-1" aria-hidden />
                 </Link>
-                {projectLinks(project).map((link) => (
-                  <ExternalLink key={link.label} href={link.href}>{link.label}</ExternalLink>
-                ))}
               </div>
             </div>
-
-            {project.screenshots.length > 0 ? (
-              <Link href={projectPath(project)} tabIndex={-1} aria-hidden className="phone-stack hidden items-start justify-end self-start md:col-span-3 md:flex">
-                {project.screenshots.slice(0, 2).map((src) => (
-                  <div key={src} className="phone-frame w-[8.5rem] lg:w-[10rem]">
-                    <Image src={src} alt="" width={600} height={1299} sizes="160px" className="block h-auto w-full" />
-                  </div>
-                ))}
-              </Link>
-            ) : null}
           </li>
         ))}
       </ol>
-    </Section>
-  )
-}
 
-export function ExternalLink({ href, children }: { href: string; children: string }) {
-  return (
-    <a href={href} target="_blank" rel="noopener noreferrer" className="ember-link text-muted-foreground">
-      {children}
-      <ArrowUpRight className="ember-arrow h-4 w-4" aria-hidden />
-    </a>
+      <aside aria-hidden className="hidden lg:block">
+        <div className="sticky top-[22vh]">
+          <DeviceFrame project={projects[active]} className="w-full" />
+          <p className="mt-5 flex items-baseline justify-between font-mono text-xs uppercase tracking-[0.12em]">
+            <span className="font-bold">{projects[active].name.replace(/\s*\(.*\)$/, "")}</span>
+            <span className="text-muted-foreground">{pad(active)} / {pad(projects.length - 1)}</span>
+          </p>
+        </div>
+      </aside>
+    </div>
   )
 }

@@ -1,6 +1,5 @@
 import { Section } from "@/components/section"
-import { Tilt } from "@/components/motion"
-import { ExternalLink } from "@/components/projects-section"
+import { ExternalLink } from "@/components/external-link"
 import { CopyCommandButton } from "@/components/copy-command-button"
 
 type OpenSourcePackageLink = {
@@ -90,33 +89,31 @@ export function OpenSourceSection() {
   return (
     <Section
       id="open-source"
-      label="Open source"
-      title="Tools other teams can reuse."
+      title="Tools other teams can reuse"
       intro="Published React Native packages that turn patterns I kept rebuilding into something anyone can install."
     >
-      <ol className="space-y-5">
+      <ol className="grid border-l border-t border-border lg:grid-cols-3">
         {openSourcePackages.map((openSourcePackage) => (
-          <li key={openSourcePackage.name}>
-            <Tilt max={2.5} className="ember-card grid gap-6 p-7 md:grid-cols-9 md:p-10">
-            <div className="md:col-span-4">
-              <h3 className="text-3xl font-medium italic tracking-[-0.035em]">{openSourcePackage.displayName}</h3>
-              <p className="mt-2 break-words font-mono text-xs text-muted-foreground">{openSourcePackage.name}</p>
-              <p className="mt-1 text-xs text-muted-foreground">{openSourcePackage.license} license</p>
-            </div>
-            <div className="min-w-0 md:col-span-5">
-              <p className="max-w-[60ch] leading-relaxed text-foreground/85">{openSourcePackage.story}</p>
-              <p className="mt-4 text-sm font-medium">{openSourcePackage.tags.join(" · ")}</p>
-              <div className="mt-5 flex items-center justify-between gap-3 rounded-full border border-border bg-background/50 pl-5">
-                <code className="min-w-0 overflow-x-auto whitespace-nowrap py-2 font-mono text-xs">{openSourcePackage.installCommand}</code>
+          <li key={openSourcePackage.name} className="dot-card flex flex-col border-b border-r border-border p-6 sm:p-8">
+            <h3 className="display-sm">{openSourcePackage.displayName}</h3>
+            <p className="mt-1 break-words font-mono text-[0.7rem] text-faint">{openSourcePackage.name} · {openSourcePackage.license}</p>
+            <p className="lead mt-4 text-[0.95rem]">{openSourcePackage.story}</p>
+            <ul className="mt-5 flex flex-wrap gap-2">
+              {openSourcePackage.tags.map((tag) => (
+                <li key={tag} className="pill">{tag}</li>
+              ))}
+            </ul>
+            <div className="mt-auto pt-6">
+              <div className="flex items-center justify-between gap-3 rounded-sm border border-border bg-background/60 pl-4">
+                <code className="min-w-0 overflow-x-auto whitespace-nowrap py-2 font-mono text-[0.7rem]">{openSourcePackage.installCommand}</code>
                 <CopyCommandButton command={openSourcePackage.installCommand} />
               </div>
-              <div className="mt-3 flex flex-wrap gap-x-6">
+              <div className="mt-2 flex flex-wrap gap-x-5">
                 {openSourcePackage.links.map((link) => (
                   <ExternalLink key={link.label} href={link.href}>{link.label}</ExternalLink>
                 ))}
               </div>
             </div>
-            </Tilt>
           </li>
         ))}
       </ol>

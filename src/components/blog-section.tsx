@@ -8,9 +8,9 @@ import { siteConfig } from "@/lib/site-config"
 
 function MediumLink({ children }: { children: string }) {
   return (
-    <Link href={siteConfig.social.medium} target="_blank" rel="noopener noreferrer" className="ember-link">
+    <Link href={siteConfig.social.medium} target="_blank" rel="noopener noreferrer" className="link-mono">
       {children}
-      <ArrowUpRight className="ember-arrow h-4 w-4" aria-hidden />
+      <ArrowUpRight className="link-arrow h-3.5 w-3.5" aria-hidden />
     </Link>
   )
 }
@@ -19,8 +19,7 @@ function BlogShell({ children }: { children: ReactNode }) {
   return (
     <Section
       id="blog"
-      label="Writing"
-      title="Notes from the work."
+      title="Mobile, decisions and product craft"
       intro="Practical thoughts on mobile development, engineering decisions, and building better product experiences."
     >
       {children}
@@ -35,7 +34,7 @@ export async function BlogSection() {
   } catch {
     return (
       <BlogShell>
-        <div className="flex flex-col items-start gap-5 border-y border-border py-8">
+        <div className="flex flex-col items-start gap-3 border-y border-border py-8">
           <p className="text-muted-foreground">My latest articles live on Medium.</p>
           <MediumLink>Read my articles on Medium</MediumLink>
         </div>
@@ -46,7 +45,7 @@ export async function BlogSection() {
   if (posts.length === 0) {
     return (
       <BlogShell>
-        <div className="flex flex-col items-start gap-5 border-y border-border py-8">
+        <div className="flex flex-col items-start gap-3 border-y border-border py-8">
           <p className="text-muted-foreground">No blog posts found.</p>
           <MediumLink>Visit Medium profile</MediumLink>
         </div>

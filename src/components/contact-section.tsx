@@ -1,13 +1,11 @@
 "use client"
 
 import React, { useState } from "react"
-import { Button } from "@/components/ui/button"
-import { Input } from "@/components/ui/input"
-import { Textarea } from "@/components/ui/textarea"
 import { AlertCircle, CheckCircle, Send } from "lucide-react"
 import emailjs from "@emailjs/browser"
 import { AnimatePresence, motion } from "framer-motion"
-import { easeSmooth, Magnetic } from "@/components/motion"
+import { easeSmooth } from "@/components/motion"
+import { ExternalLink } from "@/components/external-link"
 import { siteConfig } from "@/lib/site-config"
 import { Section } from "@/components/section"
 
@@ -146,94 +144,99 @@ export default function ContactSection() {
   return (
     <Section
       id="contact"
-      label="Contact"
-      title="Have a useful product in mind?"
-      intro="I'm open to thoughtful mobile products, design-system work, and engineering conversations. Tell me what you're building."
+      title="Send a message"
+      intro="I'm open to thoughtful mobile products, design-system work, and engineering conversations. Tell me what you're building, and I usually reply within 1–2 days."
     >
-        <div className="grid gap-12 md:grid-cols-9 md:gap-6">
-          <address className="flex flex-col items-start gap-1 text-sm not-italic md:col-span-3">
-            <a href={`mailto:${siteConfig.email}`} className="ember-link break-all">{siteConfig.email}</a>
-            <a href="tel:+8801865748726" className="ember-link">+880 1865-748726</a>
-            <p className="flex min-h-11 items-center text-muted-foreground">Mirpur, Dhaka</p>
-            <div className="mt-4 flex gap-5">
-              <a href={siteConfig.social.github} target="_blank" rel="noopener noreferrer" className="ember-link">GitHub</a>
-              <a href={siteConfig.social.linkedin} target="_blank" rel="noopener noreferrer" className="ember-link">LinkedIn</a>
-            </div>
-          </address>
+      <div className="grid gap-14 lg:grid-cols-12 lg:gap-10">
+        <div className="lg:col-span-8">
+          <AnimatePresence mode="wait">
+            {status !== "idle" && (
+              <motion.div
+                key={status}
+                role={status === "error" ? "alert" : "status"}
+                initial={{ opacity: 0, y: -6 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -4 }}
+                transition={{ duration: 0.2, ease: easeSmooth }}
+                className={`mb-8 flex items-start gap-2 rounded-sm border px-4 py-3 font-mono text-sm ${status === "success"
+                  ? "border-green-600/30 bg-green-600/5 text-green-700 dark:text-green-300"
+                  : "border-destructive/30 bg-destructive/5 text-destructive"
+                  }`}
+              >
+                {status === "success" ? <CheckCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden /> : <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden />}
+                <p>{statusMessage}</p>
+              </motion.div>
+            )}
+          </AnimatePresence>
 
-          <div className="md:col-span-6">
-            <div className="mb-8 flex items-baseline justify-between gap-4 border-t border-border pt-4">
-              <h3 className="text-2xl font-medium italic tracking-[-0.03em]">Send a message</h3>
-              <span className="text-xs text-muted-foreground">Usually replies within 1–2 days</span>
-            </div>
-
-            <AnimatePresence mode="wait">
-              {status !== "idle" && (
-                <motion.div
-                  key={status}
-                  role={status === "error" ? "alert" : "status"}
-                  initial={{ opacity: 0, y: -6 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: -4 }}
-                  transition={{ duration: 0.2, ease: easeSmooth }}
-                  className={`mb-7 flex items-start gap-2 rounded-lg border px-4 py-3 text-sm ${status === "success"
-                    ? "border-green-600/30 bg-green-600/5 text-green-700 dark:text-green-300"
-                    : "border-destructive/30 bg-destructive/5 text-destructive"
-                    }`}
-                >
-                  {status === "success" ? <CheckCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden /> : <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden />}
-                  <p>{statusMessage}</p>
-                </motion.div>
-              )}
-            </AnimatePresence>
-
-            {!emailConfigured ? (
-              <p className="text-muted-foreground">
-                {fallbackMessage.replace(siteConfig.email, "")}
-                <a href={`mailto:${siteConfig.email}`} className="ember-link inline text-foreground">{siteConfig.email}</a>.
-              </p>
-            ) : (
-            <form onSubmit={handleSubmit} className="space-y-7" noValidate aria-busy={loading}>
+          {!emailConfigured ? (
+            <p className="lead">
+              {fallbackMessage.replace(siteConfig.email, "")}
+              <a href={`mailto:${siteConfig.email}`} className="text-foreground underline underline-offset-4">{siteConfig.email}</a>.
+            </p>
+          ) : (
+            <form onSubmit={handleSubmit} className="space-y-10" noValidate aria-busy={loading}>
               <div className="sr-only" aria-hidden>
                 <label htmlFor="contact-company">Company</label>
                 <input id="contact-company" name="company" tabIndex={-1} autoComplete="off" value={honeypot} onChange={(event) => setHoneypot(event.target.value)} />
               </div>
-              <div className="grid gap-7 sm:grid-cols-2">
-                <Field label="Name" error={errors.name} id="contact-name">
-                  <Input id="contact-name" name="name" required autoComplete="name" value={formData.name} onChange={handleChange} aria-invalid={Boolean(errors.name)} aria-describedby={errors.name ? "contact-name-error" : undefined} className="contact-input" />
+              <div className="grid gap-10 sm:grid-cols-2">
+                <Field index={1} label="Your name" error={errors.name} id="contact-name">
+                  <input id="contact-name" name="name" required autoComplete="name" placeholder="Jane Doe" value={formData.name} onChange={handleChange} aria-invalid={Boolean(errors.name)} aria-describedby={errors.name ? "contact-name-error" : undefined} className="contact-input" />
                 </Field>
-                <Field label="Email" error={errors.email} id="contact-email">
-                  <Input id="contact-email" name="email" required type="email" autoComplete="email" value={formData.email} onChange={handleChange} aria-invalid={Boolean(errors.email)} aria-describedby={errors.email ? "contact-email-error" : undefined} className="contact-input" />
+                <Field index={2} label="Email address" error={errors.email} id="contact-email">
+                  <input id="contact-email" name="email" required type="email" autoComplete="email" placeholder="jane@company.com" value={formData.email} onChange={handleChange} aria-invalid={Boolean(errors.email)} aria-describedby={errors.email ? "contact-email-error" : undefined} className="contact-input" />
                 </Field>
               </div>
 
-              <Field label="Subject" error={errors.subject} id="contact-subject">
-                <Input id="contact-subject" name="subject" required value={formData.subject} onChange={handleChange} aria-invalid={Boolean(errors.subject)} aria-describedby={errors.subject ? "contact-subject-error" : undefined} className="contact-input" />
+              <Field index={3} label="Subject" error={errors.subject} id="contact-subject">
+                <input id="contact-subject" name="subject" required placeholder="A mobile app for…" value={formData.subject} onChange={handleChange} aria-invalid={Boolean(errors.subject)} aria-describedby={errors.subject ? "contact-subject-error" : undefined} className="contact-input" />
               </Field>
 
-              <Field label="Message" error={errors.message} id="contact-message">
-                <Textarea id="contact-message" name="message" required rows={6} value={formData.message} onChange={handleChange} aria-invalid={Boolean(errors.message)} aria-describedby={errors.message ? "contact-message-error" : undefined} className="contact-input resize-none" />
+              <Field index={4} label="Message" error={errors.message} id="contact-message">
+                <textarea id="contact-message" name="message" required rows={5} placeholder="What you want to build, your timeline, anything else I should know." value={formData.message} onChange={handleChange} aria-invalid={Boolean(errors.message)} aria-describedby={errors.message ? "contact-message-error" : undefined} className="contact-input resize-none" />
               </Field>
 
-              <Magnetic>
-              <Button type="submit" size="lg" disabled={loading} className="min-w-36">
-                {loading ? <><span className="h-4 w-4 animate-spin rounded-full border-2 border-current border-t-transparent" aria-hidden />Sending…</> : <><Send className="h-4 w-4" aria-hidden />Send message</>}
-              </Button>
-              </Magnetic>
+              <button type="submit" disabled={loading} className="btn-frame">
+                {loading ? <><span className="h-4 w-4 animate-spin rounded-full border-2 border-current border-t-transparent" aria-hidden />Sending…</> : <>Send message<Send className="h-4 w-4" aria-hidden /></>}
+              </button>
             </form>
-            )}
-          </div>
+          )}
         </div>
+
+        <address className="space-y-6 font-mono text-sm not-italic lg:col-span-3 lg:col-start-10">
+          <p>
+            <span className="label-mono block text-faint">Email</span>
+            <a href={`mailto:${siteConfig.email}`} className="mt-1 block break-all hover:text-muted-foreground">{siteConfig.email}</a>
+          </p>
+          <p>
+            <span className="label-mono block text-faint">Phone</span>
+            <a href="tel:+8801865748726" className="mt-1 block hover:text-muted-foreground">+880 1865-748726</a>
+          </p>
+          <p>
+            <span className="label-mono block text-faint">Based</span>
+            <span className="mt-1 block">Mirpur, Dhaka</span>
+          </p>
+          <p className="flex gap-5">
+            <ExternalLink href={siteConfig.social.github}>GitHub</ExternalLink>
+            <ExternalLink href={siteConfig.social.linkedin}>LinkedIn</ExternalLink>
+          </p>
+        </address>
+      </div>
     </Section>
   )
 }
 
-function Field({ label, error, id, children }: { label: string; error?: string; id: string; children: React.ReactNode }) {
+function Field({ index, label, error, id, children }: { index: number; label: string; error?: string; id: string; children: React.ReactNode }) {
   return (
     <div>
-      <label htmlFor={id} className="mb-1 block text-sm font-medium">{label} <span aria-hidden>*</span></label>
+      <label htmlFor={id} className="label-mono mb-2 flex gap-3 text-faint">
+        <span className="font-bold text-foreground">{String(index).padStart(2, "0")}</span>
+        {label}
+        <span aria-hidden>*</span>
+      </label>
       {children}
-      {error ? <p id={`${id}-error`} className="mt-2 text-xs text-destructive">{error}</p> : null}
+      {error ? <p id={`${id}-error`} className="mt-2 font-mono text-xs text-destructive">{error}</p> : null}
     </div>
   )
 }

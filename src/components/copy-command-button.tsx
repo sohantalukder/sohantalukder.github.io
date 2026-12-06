@@ -51,7 +51,7 @@ export function CopyCommandButton({ command }: { command: string }) {
       type="button"
       onClick={handleCopy}
       aria-label={copied ? "Install command copied" : "Copy install command"}
-      className="inline-flex min-h-11 shrink-0 items-center gap-2 border-l border-border px-3 text-xs font-medium text-muted-foreground transition-colors hover:text-brand focus-visible:text-brand"
+      className="inline-flex min-h-11 shrink-0 items-center gap-2 border-l border-border px-3 font-mono text-[0.65rem] uppercase tracking-[0.14em] text-muted-foreground transition-colors hover:text-foreground focus-visible:text-foreground"
     >
       {copied ? (
         <Check className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400" aria-hidden />

@@ -1,6 +1,5 @@
 import { Section } from "@/components/section"
-import { Tilt } from "@/components/motion"
-import { ExternalLink } from "@/components/projects-section"
+import { ExternalLink } from "@/components/external-link"
 import { sideProjects } from "@/lib/projects"
 import { siteConfig } from "@/lib/site-config"
 
@@ -8,26 +7,27 @@ export function SideProjectsSection() {
   return (
     <Section
       id="side-projects"
-      label="Side projects"
-      title="Built after hours."
+      title="Built after hours"
       intro="Smaller apps I build to try new tools and ideas. The code is on GitHub."
     >
-      <ul className="grid gap-5 sm:grid-cols-2">
+      <ul className="grid border-l border-t border-border sm:grid-cols-2 lg:grid-cols-3">
         {sideProjects.map((project) => (
-          <li key={project.name}>
-            <Tilt className="ember-card flex h-full flex-col p-7">
-            <h3 className="text-2xl font-medium italic tracking-[-0.03em]">{project.name}</h3>
-            <p className="mt-2 max-w-[48ch] leading-relaxed text-muted-foreground">{project.summary}</p>
-            <p className="mt-4 text-sm font-medium">{project.stack.join(" · ")}</p>
-            <div className="mt-3 flex gap-x-6">
+          <li key={project.name} className="dot-card flex flex-col border-b border-r border-border p-6 sm:p-8">
+            <h3 className="display-sm">{project.name}</h3>
+            <p className="lead mt-3 text-[0.95rem]">{project.summary}</p>
+            <ul className="mt-5 flex flex-wrap gap-2">
+              {project.stack.map((item) => (
+                <li key={item} className="pill">{item}</li>
+              ))}
+            </ul>
+            <div className="mt-auto flex gap-x-5 pt-4">
               <ExternalLink href={project.github}>Code</ExternalLink>
               {project.live ? <ExternalLink href={project.live}>Live</ExternalLink> : null}
             </div>
-            </Tilt>
           </li>
         ))}
       </ul>
-      <div className="mt-8">
+      <div className="mt-6">
         <ExternalLink href={`${siteConfig.social.github}?tab=repositories`}>All repositories on GitHub</ExternalLink>
       </div>
     </Section>

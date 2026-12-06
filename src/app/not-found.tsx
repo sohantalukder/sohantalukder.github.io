@@ -1,26 +1,24 @@
+import type { Metadata } from "next"
 import Link from "next/link"
 import { ArrowLeft } from "lucide-react"
-import { Navigation } from "@/components/navigation"
-import { Footer } from "@/components/footer"
+import { InnerPage } from "@/components/inner-page"
+
+export const metadata: Metadata = {
+  title: "Page not found",
+  robots: { index: false, follow: true },
+  alternates: { canonical: null },
+}
 
 export default function NotFound() {
   return (
-    <div className="flex min-h-screen flex-col">
-      <Navigation />
-      <main className="mx-auto flex w-full max-w-7xl flex-1 flex-col justify-center px-4 py-32 sm:px-6 lg:px-8">
-        <p className="font-pixel text-6xl text-brand sm:text-8xl">404</p>
-        <h1 className="mt-4 max-w-3xl text-5xl font-medium italic tracking-[-0.05em] text-balance sm:text-7xl">
-          This page doesn&apos;t exist.
-        </h1>
-        <p className="mt-6 max-w-xl text-lg leading-8 text-muted-foreground">
-          The link may be old or mistyped. Everything I&apos;ve built is on the home page.
-        </p>
-        <Link href="/" className="ember-link mt-10">
-          <ArrowLeft className="h-4 w-4" aria-hidden />
-          Back to home
-        </Link>
-      </main>
-      <Footer />
-    </div>
+    <InnerPage title="404" crumbs={[{ label: "Home", href: "/" }, { label: "Not found" }]}>
+      <p className="label-mono border-b border-border pb-4 text-faint">[ Signal_lost ]</p>
+      <p className="display-lg mt-10 max-w-3xl">This page doesn&apos;t exist</p>
+      <p className="lead mt-6 max-w-xl">The link may be old or mistyped. Everything I&apos;ve built is one click away.</p>
+      <Link href="/" className="btn-frame mt-10">
+        <ArrowLeft className="h-4 w-4" aria-hidden />
+        Back to home
+      </Link>
+    </InnerPage>
   )
 }
