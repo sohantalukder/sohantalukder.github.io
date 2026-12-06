@@ -1,223 +1,139 @@
-"use client"
-
-import { easeSmooth, Magnetic } from "@/components/motion"
-import { Button } from "@/components/ui/button"
+import Link from "next/link"
+import type { CSSProperties } from "react"
+import { ArrowUpRight, Download } from "lucide-react"
+import { ParticlePortrait } from "@/components/particle-portrait"
 import { siteConfig } from "@/lib/site-config"
-import { ArrowDown, Download } from "lucide-react"
-import { motion, useReducedMotion, useScroll, useTransform, type Variants } from "framer-motion"
-import Image from "next/image"
-import { useCallback, useEffect, useRef, useState } from "react"
-import { HeroLight } from "@/components/hero-light"
 
-const roles = [
-  { label: "Mobile Engineer", indent: "" },
-  { label: "React Native & Flutter", indent: "sm:pl-24" },
-  { label: "Open-source Builder", indent: "" },
+const stats = [
+  { value: "4+", label: "Years_shipping", fill: "86%" },
+  { value: "3", label: "Npm_packages", fill: "60%" },
 ]
 
-const elsewhere = [
-  { label: "GitHub", href: siteConfig.social.github },
-  { label: "LinkedIn", href: siteConfig.social.linkedin },
-  { label: "Medium", href: siteConfig.social.medium },
+const details = [
+  { label: "Role", value: "Software engineer" },
+  { label: "Company", value: "Selise Digital" },
+  { label: "Stack", value: "React Native / Flutter" },
+  { label: "Based", value: "Dhaka, BD" },
+  { label: "Response", value: "1–2 days" },
 ]
 
-const facts = [
-  { label: "Currently", value: "Software Engineer at Selise Digital Platforms" },
-  { label: "Focus", value: "React Native, Flutter, TypeScript" },
-  { label: "Open source", value: "3 published npm packages" },
+const ticker = [
+  { text: "React Native" },
+  { tag: "Role", text: "Software engineer" },
+  { tag: "Status", text: "Open to projects" },
+  { text: "Flutter" },
+  { tag: "Based", text: "Dhaka" },
 ]
 
-/** Rack focus, part 1: the name assembles sharp while the portrait is still soft. */
-const letter: Variants = {
-  hidden: { opacity: 0, y: "35%" },
-  shown: { opacity: 1, y: "0%", transition: { duration: 0.7, ease: easeSmooth } },
-}
+const delay = (ms: number) => ({ "--d": `${ms}ms` }) as CSSProperties
 
-/** Rack focus, part 3: once the face is sharp, the name falls out of focus behind it. */
-const nameFocus = (delay: number): Variants => ({
-  hidden: { filter: "blur(0px)" },
-  shown: {
-    filter: "blur(3px)",
-    transition: { staggerChildren: 0.05, delayChildren: delay, filter: { delay: 1.15, duration: 1.4, ease: easeSmooth } },
-  },
-})
-
-const rise: Variants = {
-  hidden: { opacity: 0, y: 18 },
-  shown: { opacity: 1, y: 0, transition: { duration: 0.7, ease: easeSmooth } },
-}
-
-function PixelWord({ word, delay, className }: { word: string; delay: number; className: string }) {
+function TickerLine() {
   return (
-    <motion.span
-      className={`pixel-name absolute flex whitespace-nowrap ${className}`}
-      variants={nameFocus(delay)}
-    >
-      {[...word].map((char, index) => (
-        <motion.span key={index} variants={letter} className="inline-block">
-          {char}
-        </motion.span>
+    <span className="flex shrink-0 items-center gap-6 pr-6">
+      {ticker.map((item) => (
+        <span key={item.text} className="flex items-center gap-6">
+          {item.tag ? <span className="rounded-sm border border-border px-2 py-1 text-[0.55rem] font-normal tracking-[0.2em] text-faint">{item.tag}</span> : null}
+          <span>{item.text}</span>
+          <span aria-hidden className="size-1 rounded-full bg-faint" />
+        </span>
       ))}
-    </motion.span>
+    </span>
   )
 }
 
 export default function HeroSection() {
-  const reduceMotion = useReducedMotion()
-  const stage = useRef<HTMLDivElement>(null)
-  const { scrollYProgress } = useScroll({ target: stage, offset: ["start start", "end start"] })
-  const portraitY = useTransform(scrollYProgress, [0, 1], [0, 140])
-  const firstNameX = useTransform(scrollYProgress, [0, 1], [0, -260])
-  const lastNameX = useTransform(scrollYProgress, [0, 1], [0, 260])
-  const glowOpacity = useTransform(scrollYProgress, [0, 1], [1, 0.35])
-  const parallax = !reduceMotion
-  const [showLight, setShowLight] = useState(false)
-  const [lightReady, setLightReady] = useState(false)
-  const onLightReady = useCallback(() => setLightReady(true), [])
-
-  useEffect(() => {
-    setShowLight(!window.matchMedia("(prefers-reduced-motion: reduce)").matches)
-  }, [])
-
   return (
-    <section id="home" aria-labelledby="home-title">
-      <motion.div
-        ref={stage}
-        className="hero-intro relative isolate h-[100svh] min-h-[620px] overflow-hidden"
-        onPointerMove={(event) => {
-          if (reduceMotion || event.pointerType !== "mouse") return
-          const node = event.currentTarget
-          node.style.setProperty("--px", String(event.clientX / window.innerWidth - 0.5))
-          node.style.setProperty("--py", String(event.clientY / window.innerHeight - 0.5))
-        }}
-        initial={reduceMotion ? false : "hidden"}
-        animate="shown"
-      >
-        <h1 id="home-title" className="sr-only">
-          {siteConfig.primaryName}: Software Engineer and Mobile Developer
-        </h1>
+    <section id="home" aria-labelledby="home-title" className="relative min-h-[100svh] overflow-hidden">
+      <h1 id="home-title" className="sr-only">
+        {siteConfig.primaryName}: Software Engineer and Mobile Developer
+      </h1>
 
-        <motion.div aria-hidden className="absolute inset-0" style={parallax ? { opacity: glowOpacity } : undefined}>
-          <motion.div
-            className={`ember-glow absolute -inset-x-[15%] -bottom-[20%] h-[85%] transition-opacity duration-[1600ms] ${lightReady ? "opacity-0" : ""}`}
-            variants={{ hidden: { scale: 0.9 }, shown: { scale: 1, transition: { duration: 1.6, ease: easeSmooth } } }}
-          />
-          {showLight ? (
-            <div className={`absolute inset-0 transition-opacity duration-[1600ms] ${lightReady ? "opacity-100" : "opacity-0"}`}>
-              <HeroLight onReady={onLightReady} />
-            </div>
-          ) : null}
-        </motion.div>
+      <div className="fade-in-slow absolute inset-x-0 top-0 h-[62svh] text-foreground lg:left-[calc(50%-4vw)] lg:top-[8svh] lg:h-[125svh] lg:w-[min(64rem,80vw)] lg:-translate-x-1/2">
+        <ParticlePortrait src={siteConfig.images.portrait} />
+      </div>
 
-        <div className="hero-depth absolute inset-0 max-sm:z-[2] [--depth:14px]">
-          <motion.figure
-            className="absolute left-1/2 top-[max(25%,13rem)] aspect-[768/1035] h-[92%] -translate-x-1/2 sm:top-[3%] sm:h-[122%]"
-            style={parallax ? { y: portraitY } : undefined}
-            variants={{
-              hidden: { y: 60, scale: 1.05, filter: "blur(18px)" },
-              shown: {
-                y: 0,
-                scale: 1,
-                filter: "blur(0px)",
-                transition: { duration: 1.6, delay: 0.35, ease: easeSmooth },
-                transitionEnd: { filter: "none" },
-              },
-            }}
-          >
-            <Image
-              src={siteConfig.images.portrait}
-              alt={`${siteConfig.primaryName}, Software Engineer and Mobile Developer`}
-              fill
-              priority
-              sizes="(max-width: 640px) 95vw, 820px"
-              className="object-contain object-top"
-            />
-          </motion.figure>
-        </div>
+      <div className="relative grid min-h-[100svh] gap-4 px-3 pb-24 pt-[52svh] lg:grid-cols-2 lg:p-3">
+        <div className="glass relative flex flex-col overflow-hidden rounded-lg lg:min-h-[calc(100svh-1.5rem)]">
+          <div aria-hidden className="hidden h-[26%] border-b border-border lg:block" />
 
-        <div aria-hidden className="hero-haze absolute inset-x-0 bottom-0 h-[62%] max-sm:z-[3]" />
+          <div className="flex-1 px-6 py-10 sm:px-12 lg:px-[4.5rem] lg:py-16">
+            <p aria-hidden style={delay(200)} className="rise display-lg text-[clamp(3rem,4.9vw,4.4rem)]">
+              <span className="display-outline block">Mobile</span>
+              <span className="block">Engineer</span>
+            </p>
 
-        <div aria-hidden className="hero-depth absolute inset-0 text-[clamp(3.6rem,12vw,13rem)] max-sm:z-[1] [--depth:-26px]">
-          <motion.div className="absolute inset-0" style={parallax ? { x: firstNameX } : undefined}>
-            <PixelWord word="SOHAN" delay={0.1} className="left-[3%] top-[max(21%,10.5rem)] sm:top-auto sm:bottom-[25%]" />
-          </motion.div>
-          <motion.div className="absolute inset-0" style={parallax ? { x: lastNameX } : undefined}>
-            <PixelWord word="TALUKDER" delay={0.3} className="-right-[6%] top-[max(29%,14.25rem)] sm:top-auto sm:bottom-[3%]" />
-          </motion.div>
-        </div>
+            <p style={delay(300)} className="rise label-mono mt-8 flex items-center gap-4 text-muted-foreground">
+              <span aria-hidden className="hidden h-px w-12 bg-muted-foreground/60 sm:block" />
+              <span className="sm:whitespace-nowrap">[ React Native · Flutter · Open source ]</span>
+              <span aria-hidden className="hidden h-px w-12 bg-muted-foreground/60 sm:block" />
+            </p>
 
-        <motion.div
-          className="absolute inset-x-4 top-20 z-10 max-w-xs sm:inset-x-auto sm:right-[7%] sm:top-[20%]"
-          variants={{ shown: { transition: { staggerChildren: 0.1, delayChildren: 0.9 } } }}
-        >
-          <motion.p variants={rise} className="text-xl font-medium italic tracking-tight sm:text-2xl">
-            I&apos;m Sohan Talukder!
-          </motion.p>
-          <motion.p variants={rise} className="mt-3 text-sm font-medium leading-relaxed text-muted-foreground sm:text-base">
-            I build mobile products with clarity and care, in React Native and Flutter.
-          </motion.p>
-          <motion.div variants={rise} aria-hidden className="hero-pixels mt-8 hidden sm:block">
-            <span /><span /><span />
-          </motion.div>
-        </motion.div>
-
-        <motion.ol
-          aria-label="What I do"
-          className="hero-roles absolute bottom-[6%] left-4 z-10 space-y-1 text-white [text-shadow:0_1px_12px_rgb(80_28_8/0.55)] sm:left-[6%]"
-          variants={{ shown: { transition: { staggerChildren: 0.12, delayChildren: 1.1 } } }}
-        >
-          {roles.map((role, index) => (
-            <motion.li key={role.label} variants={rise} className={`flex items-baseline gap-3 ${role.indent}`}>
-              <span className="text-sm font-semibold italic tabular-nums">({String(index + 1).padStart(2, "0")})</span>
-              <span className="text-2xl font-medium italic tracking-[-0.03em] sm:text-4xl">{role.label}</span>
-            </motion.li>
-          ))}
-        </motion.ol>
-      </motion.div>
-
-      <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
-        <div className="flex flex-col gap-8 lg:flex-row lg:items-end lg:justify-between">
-          <p className="max-w-[52ch] text-lg leading-relaxed">
-            Software engineer in Dhaka, building dependable apps, scalable UI systems, and modern product experiences.
-          </p>
-          <div className="flex flex-wrap gap-3">
-            <Magnetic>
-              <Button size="lg" asChild>
-                <a href="#projects">
+            <div style={delay(400)} className="rise mt-6 border-l border-border pl-5 sm:ml-16">
+              <p className="max-w-[40ch] text-[0.78rem] uppercase leading-[1.7] tracking-[0.02em] text-muted-foreground">
+                I build mobile products with clarity and care, in React Native and Flutter. Dependable apps, scalable UI systems, and tools other teams reuse.
+              </p>
+              <div className="mt-4 flex flex-wrap gap-x-6">
+                <Link href="/projects/" className="link-mono" data-cursor="View work">
                   Selected work
-                  <ArrowDown className="h-4 w-4" aria-hidden />
-                </a>
-              </Button>
-            </Magnetic>
-            <Magnetic>
-              <Button size="lg" variant="outline" asChild>
-                <a href="/sohan-talukder-cv.pdf" download="Sohan_Talukder_CV.pdf">
-                  <Download className="h-4 w-4" aria-hidden />
+                  <ArrowUpRight className="link-arrow h-3.5 w-3.5" aria-hidden />
+                </Link>
+                <a href="/sohan-talukder-cv.pdf" download="Sohan_Talukder_CV.pdf" className="link-mono">
+                  <Download className="h-3.5 w-3.5" aria-hidden />
                   Download CV
                 </a>
-              </Button>
-            </Magnetic>
+              </div>
+            </div>
+          </div>
+
+          <div aria-hidden className="overflow-hidden border-t border-border py-4 font-mono text-xs font-bold uppercase tracking-[0.3em]">
+            <div className="ticker">
+              <TickerLine />
+              <TickerLine />
+            </div>
           </div>
         </div>
 
-        <dl className="ember-card mt-10 grid grid-cols-2 overflow-hidden lg:grid-cols-4">
-          {facts.map((fact) => (
-            <div key={fact.label} className="border-border p-5 max-lg:odd:border-r max-lg:[&:nth-child(n+3)]:border-t lg:border-r">
-              <dt className="text-sm text-muted-foreground">{fact.label}</dt>
-              <dd className="mt-1 text-sm font-medium">{fact.value}</dd>
+        <div className="relative lg:flex lg:items-center lg:justify-center lg:pb-16">
+          <aside
+            aria-label="At a glance"
+            style={delay(500)}
+            className="rise corner-frame w-full bg-background/40 p-5 backdrop-blur-sm lg:ml-[18%] lg:w-[22rem] lg:bg-transparent lg:p-0 lg:backdrop-blur-none"
+          >
+            <p className="label-mono flex items-center gap-3 text-muted-foreground">
+              Engineer stats
+              <span aria-hidden className="leader" />
+              <span className="flex items-center gap-1.5 text-foreground"><span aria-hidden className="size-1 rounded-full bg-foreground" />Open</span>
+            </p>
+
+            <div className="mt-4 border-l border-border pl-4">
+              <div className="grid grid-cols-2 gap-6 border-y border-border py-4">
+                {stats.map((stat, index) => (
+                  <div key={stat.label} className="relative">
+                    <span aria-hidden className="absolute right-0 top-0 font-mono text-[0.55rem] text-faint">0{index + 1}</span>
+                    <p className="font-display text-[2.6rem] font-bold leading-none text-muted-foreground">{stat.value}</p>
+                    <p className="label-mono mt-2 text-[0.55rem] text-faint">{stat.label}</p>
+                    <span aria-hidden className="relative mt-3 block h-px bg-border">
+                      <span className="absolute inset-y-0 left-0 bg-foreground" style={{ width: stat.fill }} />
+                      <span className="absolute -top-[2px] size-[5px] rounded-full bg-foreground" style={{ left: `calc(${stat.fill} - 2px)` }} />
+                    </span>
+                  </div>
+                ))}
+              </div>
+
+              <dl className="mt-3 space-y-2.5">
+                {details.map((detail) => (
+                  <div key={detail.label} className="flex items-baseline">
+                    <dt className="label-mono flex flex-1 items-baseline text-[0.55rem] text-faint">
+                      {detail.label}
+                      <span aria-hidden className="leader" />
+                    </dt>
+                    <dd className="font-mono text-[0.62rem] font-bold uppercase tracking-[0.1em]">{detail.value}</dd>
+                  </div>
+                ))}
+              </dl>
             </div>
-          ))}
-          <div className="border-border p-5 max-lg:border-t">
-            <dt className="text-sm text-muted-foreground">Elsewhere</dt>
-            <dd className="-mt-1.5 flex flex-wrap gap-x-3">
-              {elsewhere.map((link) => (
-                <a key={link.label} href={link.href} target="_blank" rel="noopener noreferrer" className="ember-link text-sm">
-                  {link.label}
-                </a>
-              ))}
-            </dd>
-          </div>
-        </dl>
+          </aside>
+        </div>
       </div>
     </section>
   )
