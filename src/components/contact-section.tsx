@@ -1,13 +1,13 @@
 "use client"
 
-import React, { useRef, useState } from "react"
-import { Button } from "@/components/ui/button"
-import { Input } from "@/components/ui/input"
-import { Textarea } from "@/components/ui/textarea"
-import { AlertCircle, CheckCircle, Github, Linkedin, Mail, MapPin, Phone, Send } from "lucide-react"
+import React, { useState } from "react"
+import { AlertCircle, CheckCircle, Send } from "lucide-react"
 import emailjs from "@emailjs/browser"
 import { AnimatePresence, motion } from "framer-motion"
 import { easeSmooth } from "@/components/motion"
+import { ExternalLink } from "@/components/external-link"
+import { siteConfig } from "@/lib/site-config"
+import { Section } from "@/components/section"
 
 interface FormData {
   name: string
@@ -23,6 +23,12 @@ interface FormErrors {
   message?: string
 }
 
+const serviceId = process.env.NEXT_PUBLIC_EMAILJS_SERVICE_ID
+const templateId = process.env.NEXT_PUBLIC_EMAILJS_TEMPLATE_KEY
+const publicKey = process.env.NEXT_PUBLIC_EMAILJS_PUBLIC_KEY
+const emailConfigured = Boolean(serviceId && templateId && publicKey)
+const fallbackMessage = `Please contact me directly at ${siteConfig.email}`
+
 const initialState: FormData = {
   name: "",
   email: "",
@@ -36,16 +42,9 @@ export default function ContactSection() {
   const [errors, setErrors] = useState<FormErrors>({})
   const [status, setStatus] = useState<"idle" | "success" | "error">("idle")
   const [statusMessage, setStatusMessage] = useState("")
-  const formRef = useRef<HTMLFormElement>(null)
+  const [honeypot, setHoneypot] = useState("")
 
-  React.useEffect(() => {
-    const publicKey = process.env.NEXT_PUBLIC_EMAILJS_PUBLIC_KEY
-    if (publicKey) {
-      emailjs.init(publicKey)
-    }
-  }, [])
-
-  const validateForm = (): boolean => {
+  const validateForm = (): FormErrors => {
     const newErrors: FormErrors = {}
 
     if (!formData.name.trim()) {
@@ -73,7 +72,7 @@ export default function ContactSection() {
     }
 
     setErrors(newErrors)
-    return Object.keys(newErrors).length === 0
+    return newErrors
   }
 
   const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
@@ -81,22 +80,22 @@ export default function ContactSection() {
     setStatus("idle")
     setStatusMessage("")
 
-    if (!validateForm()) {
-      setStatus("error")
-      setStatusMessage("Please fix the errors below")
+    const firstInvalid = Object.keys(validateForm())[0]
+    if (firstInvalid) {
+      document.getElementById(`contact-${firstInvalid}`)?.focus()
+      return
+    }
+
+    if (honeypot || !serviceId || !templateId || !publicKey) {
+      setFormData(initialState)
+      setStatus("success")
+      setStatusMessage("Thank you! Your message has been sent successfully. I'll get back to you soon.")
       return
     }
 
     setLoading(true)
 
     try {
-      const serviceId = process.env.NEXT_PUBLIC_EMAILJS_SERVICE_ID
-      const templateId = process.env.NEXT_PUBLIC_EMAILJS_TEMPLATE_KEY
-      const publicKey = process.env.NEXT_PUBLIC_EMAILJS_PUBLIC_KEY
-
-      if (!serviceId || !templateId || !publicKey) {
-        throw new Error("EmailJS configuration is missing. Please check your environment variables.")
-      }
 
       const emailData = {
         from_name: formData.name.trim(),
@@ -122,17 +121,7 @@ export default function ContactSection() {
       console.error("Email send error:", error)
       setStatus("error")
 
-      if (error instanceof Error) {
-        if (error.message.includes("Invalid grant") || error.message.includes("Gmail_API")) {
-          setStatusMessage("Email service temporarily unavailable. Please try contacting me directly at mdtalukder.sohan@gmail.com")
-        } else if (error.message.includes("configuration")) {
-          setStatusMessage("Something went wrong while sending your message. Please contact me directly at mdtalukder.sohan@gmail.com")
-        } else {
-          setStatusMessage("Failed to send message. Please try again or contact me directly at mdtalukder.sohan@gmail.com")
-        }
-      } else {
-        setStatusMessage("An unexpected error occurred. Please try contacting me directly at mdtalukder.sohan@gmail.com")
-      }
+      setStatusMessage(`Your message couldn't be sent. Try again, or ${fallbackMessage.toLowerCase()}.`)
     } finally {
       setLoading(false)
     }
@@ -153,91 +142,101 @@ export default function ContactSection() {
   }
 
   return (
-    <section id="contact" aria-labelledby="contact-title" className="border-t border-border bg-muted/20 py-20 sm:py-28">
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div className="grid gap-14 lg:grid-cols-[0.82fr_1.18fr] lg:gap-20">
-          <div>
-            <p className="section-kicker">Start a conversation</p>
-            <h2 id="contact-title" className="mt-4 max-w-xl text-4xl font-medium leading-[1.02] tracking-[-0.045em] sm:text-6xl">
-              Have a useful product in mind?
-            </h2>
-            <p className="mt-6 max-w-lg text-base leading-7 text-muted-foreground sm:text-lg">
-              I&apos;m open to thoughtful mobile products, design-system work, and engineering conversations. Tell me what you&apos;re building.
+    <Section
+      id="contact"
+      title="Send a message"
+      intro="I'm open to thoughtful mobile products, design-system work, and engineering conversations. Tell me what you're building, and I usually reply within 1–2 days."
+    >
+      <div className="grid gap-14 lg:grid-cols-12 lg:gap-10">
+        <div className="lg:col-span-8">
+          <AnimatePresence mode="wait">
+            {status !== "idle" && (
+              <motion.div
+                key={status}
+                role={status === "error" ? "alert" : "status"}
+                initial={{ opacity: 0, y: -6 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -4 }}
+                transition={{ duration: 0.2, ease: easeSmooth }}
+                className={`mb-8 flex items-start gap-2 rounded-sm border px-4 py-3 font-mono text-sm ${status === "success"
+                  ? "border-green-600/30 bg-green-600/5 text-green-700 dark:text-green-300"
+                  : "border-destructive/30 bg-destructive/5 text-destructive"
+                  }`}
+              >
+                {status === "success" ? <CheckCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden /> : <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden />}
+                <p>{statusMessage}</p>
+              </motion.div>
+            )}
+          </AnimatePresence>
+
+          {!emailConfigured ? (
+            <p className="lead">
+              {fallbackMessage.replace(siteConfig.email, "")}
+              <a href={`mailto:${siteConfig.email}`} className="text-foreground underline underline-offset-4">{siteConfig.email}</a>.
             </p>
-
-            <address className="mt-10 flex flex-col items-start gap-4 not-italic text-sm">
-              <a href="mailto:mdtalukder.sohan@gmail.com" className="editorial-link"><Mail className="h-4 w-4" aria-hidden />mdtalukder.sohan@gmail.com</a>
-              <a href="tel:+8801865748726" className="editorial-link"><Phone className="h-4 w-4" aria-hidden />+880 1865-748726</a>
-              <p className="flex items-center gap-2 text-muted-foreground"><MapPin className="h-4 w-4 text-orange-500" aria-hidden />Mirpur, Dhaka</p>
-            </address>
-
-            <div className="mt-8 flex gap-5 text-sm">
-              <a href="https://github.com/sohantalukder" target="_blank" rel="noopener noreferrer" className="editorial-link"><Github className="h-4 w-4" aria-hidden />GitHub</a>
-              <a href="https://linkedin.com/in/sohantalukder" target="_blank" rel="noopener noreferrer" className="editorial-link"><Linkedin className="h-4 w-4" aria-hidden />LinkedIn</a>
-            </div>
-          </div>
-
-          <div className="border-t border-border pt-8 lg:pt-10">
-            <div className="mb-8 flex items-baseline justify-between gap-4">
-              <h3 className="text-xl font-medium">Send a message</h3>
-              <span className="font-mono text-[10px] uppercase tracking-[0.12em] text-muted-foreground">Usually replies within 1–2 days</span>
-            </div>
-
-            <AnimatePresence mode="wait">
-              {status !== "idle" && (
-                <motion.div
-                  key={status}
-                  role={status === "error" ? "alert" : "status"}
-                  initial={{ opacity: 0, y: -6 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: -4 }}
-                  transition={{ duration: 0.2, ease: easeSmooth }}
-                  className={`mb-7 flex items-start gap-2 border px-4 py-3 text-sm ${status === "success"
-                    ? "border-green-600/30 bg-green-600/5 text-green-700 dark:text-green-300"
-                    : "border-destructive/30 bg-destructive/5 text-destructive"
-                    }`}
-                >
-                  {status === "success" ? <CheckCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden /> : <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden />}
-                  <p>{statusMessage}</p>
-                </motion.div>
-              )}
-            </AnimatePresence>
-
-            <form ref={formRef} onSubmit={handleSubmit} className="space-y-7" noValidate>
-              <div className="grid gap-7 sm:grid-cols-2">
-                <Field label="Name" error={errors.name} id="contact-name">
-                  <Input id="contact-name" name="name" autoComplete="name" value={formData.name} onChange={handleChange} aria-invalid={Boolean(errors.name)} aria-describedby={errors.name ? "contact-name-error" : undefined} className="contact-input" />
+          ) : (
+            <form onSubmit={handleSubmit} className="space-y-10" noValidate aria-busy={loading}>
+              <div className="sr-only" aria-hidden>
+                <label htmlFor="contact-company">Company</label>
+                <input id="contact-company" name="company" tabIndex={-1} autoComplete="off" value={honeypot} onChange={(event) => setHoneypot(event.target.value)} />
+              </div>
+              <div className="grid gap-10 sm:grid-cols-2">
+                <Field index={1} label="Your name" error={errors.name} id="contact-name">
+                  <input id="contact-name" name="name" required autoComplete="name" placeholder="Jane Doe" value={formData.name} onChange={handleChange} aria-invalid={Boolean(errors.name)} aria-describedby={errors.name ? "contact-name-error" : undefined} className="contact-input" />
                 </Field>
-                <Field label="Email" error={errors.email} id="contact-email">
-                  <Input id="contact-email" name="email" type="email" autoComplete="email" value={formData.email} onChange={handleChange} aria-invalid={Boolean(errors.email)} aria-describedby={errors.email ? "contact-email-error" : undefined} className="contact-input" />
+                <Field index={2} label="Email address" error={errors.email} id="contact-email">
+                  <input id="contact-email" name="email" required type="email" autoComplete="email" placeholder="jane@company.com" value={formData.email} onChange={handleChange} aria-invalid={Boolean(errors.email)} aria-describedby={errors.email ? "contact-email-error" : undefined} className="contact-input" />
                 </Field>
               </div>
 
-              <Field label="Subject" error={errors.subject} id="contact-subject">
-                <Input id="contact-subject" name="subject" value={formData.subject} onChange={handleChange} aria-invalid={Boolean(errors.subject)} aria-describedby={errors.subject ? "contact-subject-error" : undefined} className="contact-input" />
+              <Field index={3} label="Subject" error={errors.subject} id="contact-subject">
+                <input id="contact-subject" name="subject" required placeholder="A mobile app for…" value={formData.subject} onChange={handleChange} aria-invalid={Boolean(errors.subject)} aria-describedby={errors.subject ? "contact-subject-error" : undefined} className="contact-input" />
               </Field>
 
-              <Field label="Message" error={errors.message} id="contact-message">
-                <Textarea id="contact-message" name="message" rows={6} value={formData.message} onChange={handleChange} aria-invalid={Boolean(errors.message)} aria-describedby={errors.message ? "contact-message-error" : undefined} className="contact-input resize-none" />
+              <Field index={4} label="Message" error={errors.message} id="contact-message">
+                <textarea id="contact-message" name="message" required rows={5} placeholder="What you want to build, your timeline, anything else I should know." value={formData.message} onChange={handleChange} aria-invalid={Boolean(errors.message)} aria-describedby={errors.message ? "contact-message-error" : undefined} className="contact-input resize-none" />
               </Field>
 
-              <Button type="submit" size="lg" disabled={loading} className="min-w-36">
-                {loading ? <span className="h-4 w-4 animate-spin rounded-full border-2 border-current border-t-transparent" aria-label="Sending" /> : <><Send className="h-4 w-4" aria-hidden />Send message</>}
-              </Button>
+              <button type="submit" disabled={loading} className="btn-frame">
+                {loading ? <><span className="h-4 w-4 animate-spin rounded-full border-2 border-current border-t-transparent" aria-hidden />Sending…</> : <>Send message<Send className="h-4 w-4" aria-hidden /></>}
+              </button>
             </form>
-          </div>
+          )}
         </div>
+
+        <address className="space-y-6 font-mono text-sm not-italic lg:col-span-3 lg:col-start-10">
+          <p>
+            <span className="label-mono block text-faint">Email</span>
+            <a href={`mailto:${siteConfig.email}`} className="mt-1 block break-all hover:text-muted-foreground">{siteConfig.email}</a>
+          </p>
+          <p>
+            <span className="label-mono block text-faint">Phone</span>
+            <a href="tel:+8801865748726" className="mt-1 block hover:text-muted-foreground">+880 1865-748726</a>
+          </p>
+          <p>
+            <span className="label-mono block text-faint">Based</span>
+            <span className="mt-1 block">Mirpur, Dhaka</span>
+          </p>
+          <p className="flex gap-5">
+            <ExternalLink href={siteConfig.social.github}>GitHub</ExternalLink>
+            <ExternalLink href={siteConfig.social.linkedin}>LinkedIn</ExternalLink>
+          </p>
+        </address>
       </div>
-    </section>
+    </Section>
   )
 }
 
-function Field({ label, error, id, children }: { label: string; error?: string; id: string; children: React.ReactNode }) {
+function Field({ index, label, error, id, children }: { index: number; label: string; error?: string; id: string; children: React.ReactNode }) {
   return (
     <div>
-      <label htmlFor={id} className="mb-2 block font-mono text-xs uppercase tracking-[0.12em] text-muted-foreground">{label} *</label>
+      <label htmlFor={id} className="label-mono mb-2 flex gap-3 text-faint">
+        <span className="font-bold text-foreground">{String(index).padStart(2, "0")}</span>
+        {label}
+        <span aria-hidden>*</span>
+      </label>
       {children}
-      {error ? <p id={`${id}-error`} className="mt-2 text-xs text-destructive">{error}</p> : null}
+      {error ? <p id={`${id}-error`} className="mt-2 font-mono text-xs text-destructive">{error}</p> : null}
     </div>
   )
 }

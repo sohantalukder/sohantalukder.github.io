@@ -1,112 +1,140 @@
-"use client"
-
-import { useAnimeScope } from "@/components/motion"
-import { Button } from "@/components/ui/button"
-import { siteConfig } from "@/lib/site-config"
-import { ArrowDownRight, ArrowRight, Download, Github, Linkedin } from "lucide-react"
-import { animate, stagger, type Scope } from "animejs"
-import Image from "next/image"
 import Link from "next/link"
-import { useCallback } from "react"
+import type { CSSProperties } from "react"
+import { ArrowUpRight, Download } from "lucide-react"
+import { ParticlePortrait } from "@/components/particle-portrait"
+import { siteConfig } from "@/lib/site-config"
+
+const stats = [
+  { value: "4+", label: "Years_shipping", fill: "86%" },
+  { value: "3", label: "Npm_packages", fill: "60%" },
+]
+
+const details = [
+  { label: "Role", value: "Software engineer" },
+  { label: "Company", value: "Selise Digital" },
+  { label: "Stack", value: "React Native / Flutter" },
+  { label: "Based", value: "Dhaka, BD" },
+  { label: "Response", value: "1–2 days" },
+]
+
+const ticker = [
+  { text: "React Native" },
+  { tag: "Role", text: "Software engineer" },
+  { tag: "Status", text: "Open to projects" },
+  { text: "Flutter" },
+  { tag: "Based", text: "Dhaka" },
+]
+
+const delay = (ms: number) => ({ "--d": `${ms}ms` }) as CSSProperties
+
+function TickerLine() {
+  return (
+    <span className="flex shrink-0 items-center gap-6 pr-6">
+      {ticker.map((item) => (
+        <span key={item.text} className="flex items-center gap-6">
+          {item.tag ? <span className="rounded-sm border border-border px-2 py-1 text-[0.55rem] font-normal tracking-[0.2em] text-faint">{item.tag}</span> : null}
+          <span>{item.text}</span>
+          <span aria-hidden className="size-1 rounded-full bg-faint" />
+        </span>
+      ))}
+    </span>
+  )
+}
 
 export default function HeroSection() {
-  const setupHero = useCallback((scope: Scope, root: HTMLElement) => {
-    if (scope.matches.reduceMotion) return
-
-    animate(root.querySelectorAll(".hero-reveal"), {
-      opacity: { from: 0 },
-      y: { from: 12 },
-      delay: stagger(55),
-      duration: 520,
-      ease: "out(3)",
-    })
-
-    const portrait = root.querySelector(".editorial-portrait")
-    if (portrait) {
-      animate(portrait, {
-        opacity: { from: 0 },
-        clipPath: ["inset(0 0 100% 0)", "inset(0 0 0% 0)"],
-        duration: 720,
-        delay: 120,
-        ease: "inOutCubic",
-      })
-    }
-  }, [])
-
-  const sectionRef = useAnimeScope<HTMLElement>(setupHero)
-
   return (
-    <section ref={sectionRef} id="home" className="editorial-grid relative min-h-screen overflow-hidden pt-16">
-      <div className="mx-auto grid min-h-[calc(100vh-4rem)] max-w-7xl items-center gap-12 px-4 py-16 sm:px-6 lg:grid-cols-[1.18fr_0.82fr] lg:px-8">
-        <div className="order-2 lg:order-1">
-          <div className="hero-reveal flex items-center gap-3 font-mono text-xs uppercase tracking-[0.16em] text-muted-foreground">
-            <span className="h-2 w-2 rounded-full bg-orange-500" />
-            Software Engineer · Dhaka, Bangladesh
-          </div>
+    <section id="home" aria-labelledby="home-title" className="relative min-h-[100svh] overflow-hidden">
+      <h1 id="home-title" className="sr-only">
+        {siteConfig.primaryName}: Software Engineer and Mobile Developer
+      </h1>
 
-          <h1 className="hero-reveal mt-7 max-w-5xl text-5xl font-semibold leading-[0.92] tracking-[-0.065em] sm:text-6xl lg:text-[6.4rem]">
-            <span className="mb-5 block font-mono text-sm font-medium uppercase tracking-[0.16em] text-muted-foreground sm:text-base">
-              {siteConfig.primaryName}
-            </span>
-            <span className="block">
-              I build mobile products with{" "}
-              <span className="text-gradient">clarity and care.</span>
-            </span>
-          </h1>
-
-          <p className="hero-reveal mt-7 max-w-2xl text-base leading-relaxed text-muted-foreground sm:text-lg">
-            I&apos;m a software engineer specializing in React Native and Flutter,
-            creating dependable apps, scalable UI systems, and modern product experiences.
-          </p>
-
-          <div className="hero-reveal mt-8 flex flex-col gap-3 sm:flex-row">
-            <Button size="lg" className="group" asChild>
-              <Link href="#projects">
-                Selected work
-                <ArrowRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-1" />
-              </Link>
-            </Button>
-            <Button size="lg" variant="outline" asChild>
-              <Link href="/sohan-talukder-cv.pdf" download="Sohan_Talukder_CV.pdf" target="_blank">
-                <Download className="h-4 w-4" />
-                Download CV
-              </Link>
-            </Button>
-          </div>
-
-          <div className="hero-reveal mt-9 flex items-center gap-5 text-sm text-muted-foreground">
-            <Link href="https://github.com/sohantalukder" target="_blank" rel="noopener noreferrer" className="editorial-link">
-              <Github className="h-4 w-4" /> GitHub
-            </Link>
-            <Link href="https://linkedin.com/in/sohantalukder" target="_blank" rel="noopener noreferrer" className="editorial-link">
-              <Linkedin className="h-4 w-4" /> LinkedIn
-            </Link>
-          </div>
-        </div>
-
-        <div className="order-1 flex justify-center lg:order-2 lg:justify-end">
-          <figure className="editorial-portrait relative w-full max-w-[24rem]">
-            <div className="editorial-portrait-frame relative aspect-[4/5] overflow-hidden border border-border bg-transparent">
-              <Image
-                src={siteConfig.images.portrait}
-                alt={`${siteConfig.primaryName}, Software Engineer and Mobile Developer`}
-                fill
-                priority
-                sizes="(max-width: 1024px) 80vw, 384px"
-                className="object-cover object-center"
-              />
-            </div>
-            <figcaption className="mt-3 flex items-center justify-between font-mono text-[10px] uppercase tracking-[0.14em] text-muted-foreground">
-              <span>Portrait / 2026</span>
-              <span>RN · Flutter · TypeScript</span>
-            </figcaption>
-          </figure>
-        </div>
+      <div className="fade-in-slow absolute inset-x-0 top-0 h-[62svh] text-foreground lg:left-[calc(50%-4vw)] lg:top-[8svh] lg:h-[125svh] lg:w-[min(64rem,80vw)] lg:-translate-x-1/2">
+        <ParticlePortrait src={siteConfig.images.portrait} />
       </div>
 
-      <a href="#about" aria-label="Scroll to about" className="absolute bottom-6 left-1/2 hidden -translate-x-1/2 items-center gap-2 font-mono text-[10px] uppercase tracking-[0.16em] text-muted-foreground md:flex">
-        Scroll <ArrowDownRight className="h-3.5 w-3.5" />
-      </a>
+      <div className="relative grid min-h-[100svh] gap-4 px-3 pb-24 pt-[52svh] lg:grid-cols-2 lg:p-3">
+        <div className="glass relative flex flex-col overflow-hidden rounded-lg lg:min-h-[calc(100svh-1.5rem)]">
+          <div aria-hidden className="hidden h-[26%] border-b border-border lg:block" />
+
+          <div className="flex-1 px-6 py-10 sm:px-12 lg:px-[4.5rem] lg:py-16">
+            <p aria-hidden style={delay(200)} className="rise display-lg text-[clamp(3rem,4.9vw,4.4rem)]">
+              <span className="display-outline block">Mobile</span>
+              <span className="block">Engineer</span>
+            </p>
+
+            <p style={delay(300)} className="rise label-mono mt-8 flex items-center gap-4 text-muted-foreground">
+              <span aria-hidden className="hidden h-px w-12 bg-muted-foreground/60 sm:block" />
+              <span className="sm:whitespace-nowrap">[ React Native · Flutter · Open source ]</span>
+              <span aria-hidden className="hidden h-px w-12 bg-muted-foreground/60 sm:block" />
+            </p>
+
+            <div style={delay(400)} className="rise mt-6 border-l border-border pl-5 sm:ml-16">
+              <p className="max-w-[40ch] text-[0.78rem] uppercase leading-[1.7] tracking-[0.02em] text-muted-foreground">
+                I build mobile products with clarity and care, in React Native and Flutter. Dependable apps, scalable UI systems, and tools other teams reuse.
+              </p>
+              <div className="mt-4 flex flex-wrap gap-x-6">
+                <Link href="/projects/" className="link-mono" data-cursor="View work">
+                  Selected work
+                  <ArrowUpRight className="link-arrow h-3.5 w-3.5" aria-hidden />
+                </Link>
+                <a href="/sohan-talukder-cv.pdf" download="Sohan_Talukder_CV.pdf" className="link-mono">
+                  <Download className="h-3.5 w-3.5" aria-hidden />
+                  Download CV
+                </a>
+              </div>
+            </div>
+          </div>
+
+          <div aria-hidden className="overflow-hidden border-t border-border py-4 font-mono text-xs font-bold uppercase tracking-[0.3em]">
+            <div className="ticker">
+              <TickerLine />
+              <TickerLine />
+            </div>
+          </div>
+        </div>
+
+        <div className="relative lg:flex lg:items-center lg:justify-center lg:pb-16">
+          <aside
+            aria-label="At a glance"
+            style={delay(500)}
+            className="rise corner-frame w-full bg-background/40 p-5 backdrop-blur-sm lg:ml-[18%] lg:w-[22rem] lg:bg-transparent lg:p-0 lg:backdrop-blur-none"
+          >
+            <p className="label-mono flex items-center gap-3 text-muted-foreground">
+              Engineer stats
+              <span aria-hidden className="leader" />
+              <span className="flex items-center gap-1.5 text-foreground"><span aria-hidden className="size-1 rounded-full bg-foreground" />Open</span>
+            </p>
+
+            <div className="mt-4 border-l border-border pl-4">
+              <div className="grid grid-cols-2 gap-6 border-y border-border py-4">
+                {stats.map((stat, index) => (
+                  <div key={stat.label} className="relative">
+                    <span aria-hidden className="absolute right-0 top-0 font-mono text-[0.55rem] text-faint">0{index + 1}</span>
+                    <p className="font-display text-[2.6rem] font-bold leading-none text-muted-foreground">{stat.value}</p>
+                    <p className="label-mono mt-2 text-[0.55rem] text-faint">{stat.label}</p>
+                    <span aria-hidden className="relative mt-3 block h-px bg-border">
+                      <span className="absolute inset-y-0 left-0 bg-foreground" style={{ width: stat.fill }} />
+                      <span className="absolute -top-[2px] size-[5px] rounded-full bg-foreground" style={{ left: `calc(${stat.fill} - 2px)` }} />
+                    </span>
+                  </div>
+                ))}
+              </div>
+
+              <dl className="mt-3 space-y-2.5">
+                {details.map((detail) => (
+                  <div key={detail.label} className="flex items-baseline">
+                    <dt className="label-mono flex flex-1 items-baseline text-[0.55rem] text-faint">
+                      {detail.label}
+                      <span aria-hidden className="leader" />
+                    </dt>
+                    <dd className="font-mono text-[0.62rem] font-bold uppercase tracking-[0.1em]">{detail.value}</dd>
+                  </div>
+                ))}
+              </dl>
+            </div>
+          </aside>
+        </div>
+      </div>
     </section>
   )
 }

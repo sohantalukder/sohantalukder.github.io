@@ -41,8 +41,8 @@ export function StructuredData() {
         image: {
           "@type": "ImageObject",
           url: absoluteUrl(siteConfig.images.portrait),
-          width: 768,
-          height: 1035,
+          width: 1080,
+          height: 1456,
         },
         jobTitle: "Software Engineer",
         worksFor: {

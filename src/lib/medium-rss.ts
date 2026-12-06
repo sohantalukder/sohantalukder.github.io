@@ -8,6 +8,7 @@ export interface BlogPost {
   categories: string[]
   author: string
   guid: string
+  readMinutes: number
 }
 
 const MEDIUM_RSS_URL = "https://sohantalukder.medium.com/feed"
@@ -41,6 +42,7 @@ function fetchMediumRssXml(): Promise<string> {
         res.on("end", () => resolve(Buffer.concat(chunks).toString("utf8")))
       }
     )
+    req.setTimeout(10_000, () => req.destroy(new Error("RSS request timed out")))
     req.on("error", reject)
     req.end()
   })
@@ -107,6 +109,7 @@ function parseRssXml(xml: string, limit: number): BlogPost[] {
     const rawBody =
       extractTag(block, "content:encoded") || extractTag(block, "description")
     const description = excerptFromHtml(rawBody, 280)
+    const wordCount = stripHtml(rawBody).split(" ").filter(Boolean).length
     const categories = extractCategories(block)
 
     if (title && link) {
@@ -118,6 +121,7 @@ function parseRssXml(xml: string, limit: number): BlogPost[] {
         categories: categories.length > 0 ? categories : ["Medium"],
         author,
         guid,
+        readMinutes: Math.max(1, Math.ceil(wordCount / 200)),
       })
     }
     if (posts.length >= limit) break

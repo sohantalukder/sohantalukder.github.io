@@ -1,7 +1,2 @@
-export {
-  ScrollReveal,
-  StaggerContainer,
-  StaggerItem,
-  easeSmooth,
-} from "./scroll-reveal"
-export { useAnimeScope } from "./use-anime-scope"
+export { easeSmooth } from "./ease"
+export { Reveal } from "./interactive"

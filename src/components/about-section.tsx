@@ -1,58 +1,59 @@
-import { ScrollReveal, StaggerContainer, StaggerItem } from "@/components/motion"
+import Image from "next/image"
+import { Section } from "@/components/section"
+import { siteConfig } from "@/lib/site-config"
 
-const highlights = [
-  { value: "4+", label: "Years shipping software" },
-  { value: "iOS", label: "Native-feel experiences" },
-  { value: "Android", label: "Production mobile apps" },
+const facts = [
+  { value: "4+", label: "Years shipping" },
+  { value: "5", label: "Client products" },
+  { value: "3", label: "Npm packages" },
 ]
 
 export default function AboutSection() {
   return (
-    <section id="about" aria-labelledby="about-title" className="relative py-20 sm:py-28">
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <ScrollReveal className="mb-10">
-          <p className="section-kicker">About me</p>
-        </ScrollReveal>
-
-        <StaggerContainer className="grid items-start gap-12 lg:grid-cols-[0.85fr_1.15fr] lg:gap-20">
-          <StaggerItem>
-            <h2 id="about-title" className="text-3xl font-medium leading-tight tracking-[-0.04em] sm:text-4xl lg:text-5xl">
-              Engineering products from idea to{" "}
-              <span className="text-gradient">everyday use.</span>
-            </h2>
-          </StaggerItem>
-
-          <StaggerItem>
-            <div className="space-y-5 text-base leading-relaxed text-muted-foreground sm:text-lg">
-              <p>
-                I&apos;m a JavaScript and TypeScript developer based in Bangladesh
-                with 4+ years of experience building mobile and web applications.
-                I focus on React Native and Flutter for iOS and Android, plus React
-                and Next.js for the web.
-              </p>
-              <p>
-                I care about clean architecture, maintainable code, reliable
-                releases, and interfaces that feel considered. I&apos;m always
-                learning, contributing to open source, and looking for better ways
-                to turn complex requirements into simple product experiences.
-              </p>
+    <div className="grid gap-12 lg:grid-cols-12 lg:gap-10">
+      <Section
+        id="introduction"
+        title="Engineering products from idea to everyday use"
+        className="lg:col-span-7"
+      >
+        <div className="space-y-5">
+          <p className="lead">
+            I&apos;m a JavaScript and TypeScript developer based in Bangladesh with 4+ years of experience building
+            mobile and web applications. I focus on React Native and Flutter for iOS and Android, plus React and Next.js
+            for the web.
+          </p>
+          <p className="lead">
+            I care about clean architecture, maintainable code, reliable releases, and interfaces that feel considered.
+            I&apos;m always learning, contributing to open source, and looking for better ways to turn complex
+            requirements into simple product experiences.
+          </p>
+        </div>
+        <dl className="mt-10 grid grid-cols-3 border-t border-border">
+          {facts.map((fact) => (
+            <div key={fact.label} className="flex flex-col border-r border-border py-5 pl-4 first:pl-0 last:border-r-0">
+              <dt className="label-mono mt-2 text-faint">{fact.label}</dt>
+              <dd className="order-first font-display text-5xl font-bold leading-none">{fact.value}</dd>
             </div>
-          </StaggerItem>
-        </StaggerContainer>
-
-        <StaggerContainer className="mt-12 grid gap-px border-y border-border bg-border sm:grid-cols-3">
-          {highlights.map((highlight) => (
-            <StaggerItem key={highlight.label}>
-              <div className="h-full bg-background p-6 sm:p-7">
-                <p className="font-mono text-2xl font-semibold text-orange-500">
-                  {highlight.value}
-                </p>
-                <p className="mt-1 text-sm text-muted-foreground">{highlight.label}</p>
-              </div>
-            </StaggerItem>
           ))}
-        </StaggerContainer>
-      </div>
-    </section>
+        </dl>
+      </Section>
+
+      <figure className="lg:col-span-4 lg:col-start-9 lg:pt-14">
+        <div className="corner-frame relative aspect-[768/1035] overflow-hidden border border-border bg-card">
+          <Image
+            src={siteConfig.images.portrait}
+            alt={`${siteConfig.primaryName}, Software Engineer and Mobile Developer`}
+            fill
+            sizes="(min-width: 1024px) 30vw, 90vw"
+            className="object-contain object-bottom grayscale"
+          />
+          <span aria-hidden className="absolute inset-0 bg-[repeating-linear-gradient(0deg,transparent_0_2px,rgb(0_0_0/0.18)_2px_3px)]" />
+        </div>
+        <figcaption className="label-mono mt-3 flex justify-between text-faint">
+          <span>sohan.dev</span>
+          <span>Dhaka, BD</span>
+        </figcaption>
+      </figure>
+    </div>
   )
 }
