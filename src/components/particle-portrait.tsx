@@ -23,7 +23,7 @@ const FRICTION = 0.82
  *
  * Canvas 2D, no WebGL: points are sampled per theme. Dots carry "ink": on dark ground bright pixels get the
  * larger, denser, more opaque dots (light on black); on light ground dark pixels do, like a halftone print, so
- * the face never reads as a negative. Dots come from a few pre-rendered sprites, so a frame is just `drawImage` calls. Phones get a coarser grid,
+ * the face never reads as a negative. Dots come from a few pre-rendered sprites, so a frame is just `drawImage` calls. Phones get a finer grid so the smaller face stays legible,
  * reduced motion gets one static frame, and the loop stops while off screen.
  */
 export function ParticlePortrait({ src, className = "" }: { src: string; className?: string }) {
@@ -83,7 +83,7 @@ export function ParticlePortrait({ src, className = "" }: { src: string; classNa
       const drawH = Math.round(image.naturalHeight * scale)
       const offsetX = (width - drawW) / 2
       const offsetY = height - drawH
-      const gap = width < 480 ? 4 : 3
+      const gap = width < 480 ? 2 : 3
 
       const scratch = document.createElement("canvas")
       scratch.width = drawW
